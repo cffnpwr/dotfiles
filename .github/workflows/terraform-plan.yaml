@@ -40,7 +40,7 @@ jobs:
           client-id: ${{ vars.PLAN_APP_CLIENT_ID }}
           private-key: ${{ secrets.PLAN_APP_PRIVATE_KEY }}
           permission-environments: read
-      - uses: cffnpwr/actions/.github/actions/terraform-plan@cf171caf909f9592e5f680921f7aeafd21995910 # main
+      - uses: cffnpwr/actions/.github/actions/terraform-plan@a800e11a5f6bdfeeb2e96074a90e00e7019d721f # main
         with:
           root: terraform
         env:
