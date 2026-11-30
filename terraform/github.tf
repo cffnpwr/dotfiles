@@ -18,14 +18,3 @@ resource "github_actions_environment_secret" "generated" {
   secret_name = split("/", each.key)[1]
   value       = each.value
 }
-
-# NOTE: for_eachへの変更前のアドレスからの移動。CIのapplyの後に削除可能
-moved {
-  from = github_actions_environment_secret.nix_cache_aws_access_key_id
-  to   = github_actions_environment_secret.generated["nix-cache/AWS_ACCESS_KEY_ID"]
-}
-
-moved {
-  from = github_actions_environment_secret.nix_cache_aws_secret_access_key
-  to   = github_actions_environment_secret.generated["nix-cache/AWS_SECRET_ACCESS_KEY"]
-}
