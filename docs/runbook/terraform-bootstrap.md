@@ -9,12 +9,19 @@
 
 ## Terraformのroot
 
-bootstrapのstateにはCIの認証情報が入るため、CIが実行する`terraform/`とrootを分けている。
+CIのapplyでは作成・更新できないリソースを`terraform/bootstrap/`に分け、ローカルからapplyする。
+`terraform/bootstrap/`が管理するリソースは次の3種類である。
+
+- CIのplan・applyの実行に必要なリソース（tfstate用のR2 Bucket・`terraform-plan`と`terraform-apply`のsecretとvariable・CIのplanが使うCloudflareのトークン）
+- GitHubのenvironment。environmentの作成にはGitHub AppのAdministrationの権限が必要で、CIのapply用のGitHub Appはこの権限を持たない
+- Terraformの外で作成した値を登録するsecretとvariable
+
+`terraform/`が作成したリソースの値から作るsecretは`terraform/`が管理する。
 
 | root | 実行する場所 | 管理するリソース |
 | --- | --- | --- |
-| `terraform/bootstrap/` | ローカル | tfstate用のR2 Bucket・GitHubのenvironmentとCIの認証情報・CIのplanが使うCloudflareのトークン |
-| `terraform/` | CI | Nixのバイナリキャッシュ用のR2 Bucket・custom domain・アップロード用のトークン・`nix-cache`のenvironmentのsecret |
+| `terraform/bootstrap/` | ローカル | tfstate用のR2 Bucket・GitHubのenvironment・CIの認証情報・CIのplanが使うCloudflareのトークン・`flake-lock`のsecretとvariable・`nix-cache`の`NIX_SIGNING_KEY` |
+| `terraform/` | CI | Nixのバイナリキャッシュ用のR2 Bucket・custom domain・アップロード用のトークン・`nix-cache`のR2の認証情報のsecret |
 
 tfstateはR2 Bucketの`dotfiles-tfstate`にSSE-Cで暗号化した状態で保存する。
 
@@ -47,7 +54,7 @@ GitHub Appが既にある場合は3つのGitHub Appごとに次の手順を行�
    3. 「Repository access」で「Only select repositories」を選び、「Select repositories」で`dotfiles`を追加する
    4. 「Save」を選ぶ
 2. GitHub Appの設定画面の「Key pairs」で「New key」を選び、dotfiles用の秘密鍵を作成する
-3. GitHub Appの設定画面に表示されたClient IDを確認する
+3. GitHub Appの設定画面に表示されたClient IDを、`terraform/bootstrap/github.tf`の`variables`に書く
 
 ### Cloudflareのトークン
 
@@ -113,8 +120,8 @@ nix key generate-secret --key-name nix-cache.cffnpwr.dev-1 > <秘密鍵のパス
 nix key convert-secret-to-public < <秘密鍵のパス>
 ```
 
-秘密鍵は`TF_VAR_nix_signing_key`で`terraform/bootstrap/`に渡す。
-`terraform/bootstrap/`は、この秘密鍵を`nix-cache`の`NIX_SIGNING_KEY`に登録する。
+秘密鍵は[secretの暗号化](#secretの暗号化)の手順で`nix-cache`の`NIX_SIGNING_KEY`として暗号化する。
+リポジトリに置く暗号文からは秘密鍵を取り出せないため、秘密鍵は別の場所に保管する。
 公開鍵は`flake.nix`の`nixConfig`の`extra-trusted-public-keys`に書く。
 
 ## 環境変数
@@ -127,17 +134,40 @@ nix key convert-secret-to-public < <秘密鍵のパス>
 | --- | --- |
 | `CLOUDFLARE_API_TOKEN` | bootstrap用のCloudflareのトークン |
 | `AGE_IDENTITY_FILE` | `sse-customer-key.age`を復号するageのidentityファイルのパス（`AWS_SSE_CUSTOMER_KEY`を設定する場合は不要） |
-| `TF_VAR_cloudflare_api_token_apply` | `terraform-apply`の`CLOUDFLARE_API_TOKEN`に登録する、CIのapply用のCloudflareのトークン |
-| `TF_VAR_plan_app_client_id` | `terraform-plan`の`PLAN_APP_CLIENT_ID`に登録する、plan用のGitHub AppのClient ID |
-| `TF_VAR_plan_app_private_key` | `terraform-plan`の`PLAN_APP_PRIVATE_KEY`に登録する、plan用のGitHub Appの秘密鍵 |
-| `TF_VAR_apply_app_client_id` | `terraform-apply`の`APPLY_APP_CLIENT_ID`に登録する、apply用のGitHub AppのClient ID |
-| `TF_VAR_apply_app_private_key` | `terraform-apply`の`APPLY_APP_PRIVATE_KEY`に登録する、apply用のGitHub Appの秘密鍵 |
-| `TF_VAR_flake_lock_app_client_id` | `flake-lock`の`FLAKE_LOCK_APP_CLIENT_ID`に登録する、flake.lockの更新用のGitHub AppのClient ID |
-| `TF_VAR_flake_lock_app_private_key` | `flake-lock`の`FLAKE_LOCK_APP_PRIVATE_KEY`に登録する、flake.lockの更新用のGitHub Appの秘密鍵 |
-| `TF_VAR_nix_signing_key` | `nix-cache`の`NIX_SIGNING_KEY`に登録する、Nixの署名鍵の秘密鍵 |
 
 GitHub providerは`TF_VAR_github_token`・`GITHUB_TOKEN`環境変数のトークンを使う。
 どちらも未設定の場合は`gh auth token`のトークンを使う。
+
+## secretの暗号化
+
+Terraformの外で作成した値を登録するsecretは、登録先のenvironmentの公開鍵で暗号化した値をリポジトリに置く。
+`terraform/bootstrap/`は暗号化した値をそのままGitHubに登録するため、stateに平文は保存されない。
+暗号化した値を復号できるのはGitHubだけである。
+
+| environment | secret | 値 |
+| --- | --- | --- |
+| `terraform-plan` | `PLAN_APP_PRIVATE_KEY` | plan用のGitHub Appの秘密鍵 |
+| `terraform-apply` | `CLOUDFLARE_API_TOKEN` | CIのapply用のCloudflareのトークン |
+| `terraform-apply` | `APPLY_APP_PRIVATE_KEY` | apply用のGitHub Appの秘密鍵 |
+| `flake-lock` | `FLAKE_LOCK_APP_PRIVATE_KEY` | flake.lockの更新用のGitHub Appの秘密鍵 |
+| `nix-cache` | `NIX_SIGNING_KEY` | Nixの署名鍵の秘密鍵 |
+
+次のコマンドは標準入力の値を暗号化し、`terraform/bootstrap/secrets/environments/<environment>/<secret>.json`に書き込む。
+標準入力の末尾の改行はsecretの値に含めない。
+生成したファイルはコミットする。
+
+```sh
+mise run tf:bootstrap:seal-secret --environment <environment> --name <secret> < <値のファイルのパス>
+```
+
+タスクはcffnpwr/actionsの[`seal-github-secret`](https://github.com/cffnpwr/actions/tree/main/modules/github-app)を実行する。
+`seal-github-secret`はGitHubのトークンを`GH_TOKEN`環境変数・`GITHUB_TOKEN`環境変数・`gh`の設定ファイルの順に探す。
+
+公開鍵はenvironmentごとに異なるため、暗号化の前に登録先のenvironmentが存在している必要がある。
+secretを追加する場合は、`terraform/bootstrap/github.tf`の`encrypted_secrets`にも`<environment>/<secret>`を追加する。
+
+`--environment`を省略すると、repository secretとしてリポジトリの公開鍵で暗号化し、`terraform/bootstrap/secrets/repository/<secret>.json`に書き込む。
+repository secretを追加する場合は、`terraform/bootstrap/github.tf`の`repository_encrypted_secrets`にsecretの名前を追加する。
 
 ## 初回のapply
 
@@ -154,25 +184,37 @@ bootstrapのstateを保存するR2 Bucketはbootstrapが作成する。
    }
    ```
 
-3. bootstrapをapplyする
+3. bootstrapを初期化し、environmentだけをapplyする。
+   secretの暗号化にはenvironmentの公開鍵が必要なため、environmentを先に作成する
 
    ```sh
    mise run tf:bootstrap init
+   mise run tf:bootstrap apply \
+     -target=github_repository_environment.terraform_plan \
+     -target=github_repository_environment.terraform_apply \
+     -target=github_repository_environment.nix_cache \
+     -target=github_repository_environment.flake_lock
+   ```
+
+4. [secretの暗号化](#secretの暗号化)の表のsecretをすべて暗号化する
+5. bootstrapの残りのリソースをapplyする
+
+   ```sh
    mise run tf:bootstrap plan
    mise run tf:bootstrap apply
    ```
 
-4. `terraform/bootstrap/backend_override.tf`を削除する
-5. stateをR2 Bucketへ移行し、ローカルのstateを削除する
+6. `terraform/bootstrap/backend_override.tf`を削除する
+7. stateをR2 Bucketへ移行し、ローカルのstateを削除する
 
    ```sh
    mise run tf:bootstrap init -migrate-state
    rm -f terraform/bootstrap/terraform.tfstate terraform/bootstrap/terraform.tfstate.backup
    ```
 
-6. 変更をコミットし、mainブランチにpushする。
+8. 変更をコミットし、mainブランチにpushする。
    `.github/workflows/terraform-apply.yaml`のworkflowが`terraform/`をapplyする
-7. `terraform/`のapplyが成功した後に、`.github/workflows/nix.yaml`のworkflowが成功していることを確認する。
+9. `terraform/`のapplyが成功した後に、`.github/workflows/nix.yaml`のworkflowが成功していることを確認する。
    同じpushで実行したNixのworkflowは、`nix-cache`のsecretが登録される前にアップロードを実行した場合に失敗する。
    失敗した場合はNixのworkflowを再実行する
 
@@ -184,8 +226,8 @@ bootstrapのstateを保存するR2 Bucketはbootstrapが作成する。
 - GitHub Appの秘密鍵
 - Nixの署名鍵
 
-新しい値を[環境変数](#環境変数)に設定してapplyする。
-bootstrapの変数の値の変更はplanの差分になる。
+新しい値を[secretの暗号化](#secretの暗号化)の手順で暗号化してからapplyする。
+暗号化したファイルの変更はplanの差分になる。
 Nixの署名鍵を変更した場合は、`flake.nix`の`extra-trusted-public-keys`の公開鍵も変更する。
 
 ```sh

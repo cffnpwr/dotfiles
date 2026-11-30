@@ -24,7 +24,8 @@ resource "github_repository_environment_deployment_policy" "terraform_apply_main
   branch_pattern = "main"
 }
 
-# NOTE: Nixのバイナリキャッシュにアップロードするjobのenvironment。R2の認証情報はmainのrootが登録
+# NOTE: Nixのバイナリキャッシュにアップロードするjobのenvironment
+#       R2の認証情報は、アップロード用のトークンを作成するmainのrootが登録
 resource "github_repository_environment" "nix_cache" {
   repository  = local.repository
   environment = "nix-cache"
@@ -48,82 +49,84 @@ resource "github_repository_environment" "flake_lock" {
   environment = "flake-lock"
 }
 
-# NOTE: applyのS3 backendの認証情報はworkflowがCLOUDFLARE_API_TOKENから作成
-resource "github_actions_environment_secret" "terraform_plan_aws_access_key_id" {
-  repository  = local.repository
-  environment = github_repository_environment.terraform_plan.environment
-  secret_name = "AWS_ACCESS_KEY_ID"
-  value       = cloudflare_account_token.terraform_plan.id
+locals {
+  environments = {
+    terraform-plan  = github_repository_environment.terraform_plan.environment
+    terraform-apply = github_repository_environment.terraform_apply.environment
+    nix-cache       = github_repository_environment.nix_cache.environment
+    flake-lock      = github_repository_environment.flake_lock.environment
+  }
+
+  # NOTE: secret・variableのキーは<environment>/<名前>の形式
+
+  # NOTE: このrootが作成したリソースの値から作るsecret
+  #       元のリソースがstateに平文を保存するため、平文のvalueで登録
+  generated_secrets = {
+    # NOTE: applyのS3 backendの認証情報はworkflowがCLOUDFLARE_API_TOKENから作成
+    "terraform-plan/AWS_ACCESS_KEY_ID" = cloudflare_account_token.terraform_plan.id
+    # NOTE: R2のSecret Access KeyはAPIトークンの値をSHA-256でハッシュ化した値
+    "terraform-plan/AWS_SECRET_ACCESS_KEY" = sha256(cloudflare_account_token.terraform_plan.value)
+    "terraform-plan/CLOUDFLARE_API_TOKEN"  = cloudflare_account_token.terraform_plan.value
+  }
+
+  # NOTE: Terraformの外で作成した値を登録するenvironmentのsecret
+  #       stateに平文を保存しないため、environmentの公開鍵で暗号化した値をsecrets/environments/<キー>.jsonから読む
+  #       ファイルはmise run tf:bootstrap:seal-secretで作成
+  encrypted_secrets = toset([
+    "terraform-plan/PLAN_APP_PRIVATE_KEY",
+    # NOTE: APIトークンで作成したトークンにはAccount API Tokens Writeを付けられないため、ダッシュボードで作成したトークンを登録
+    "terraform-apply/CLOUDFLARE_API_TOKEN",
+    "terraform-apply/APPLY_APP_PRIVATE_KEY",
+    "flake-lock/FLAKE_LOCK_APP_PRIVATE_KEY",
+    "nix-cache/NIX_SIGNING_KEY",
+  ])
+
+  # NOTE: Terraformの外で作成した値を登録するrepository secret。キーはsecretの名前
+  #       リポジトリの公開鍵で暗号化した値をsecrets/repository/<キー>.jsonから読む
+  repository_encrypted_secrets = toset([])
+
+  # NOTE: GitHub AppのClient IDは秘密情報ではないため直接記載
+  variables = {
+    "terraform-plan/PLAN_APP_CLIENT_ID"   = "Iv23lieZb7yJWzW2BE9l"
+    "terraform-apply/APPLY_APP_CLIENT_ID" = "Iv23lil7pWPOjOG4wWZf"
+    # NOTE: RenovateのPRにflake.lockの更新をコミットするGitHub App
+    "flake-lock/FLAKE_LOCK_APP_CLIENT_ID" = "Iv23lik6Pnc4eS9iNx1b"
+  }
 }
 
-resource "github_actions_environment_secret" "terraform_plan_aws_secret_access_key" {
+resource "github_actions_environment_secret" "generated" {
+  for_each = local.generated_secrets
+
   repository  = local.repository
-  environment = github_repository_environment.terraform_plan.environment
-  secret_name = "AWS_SECRET_ACCESS_KEY"
-  # NOTE: R2のSecret Access KeyはAPIトークンの値をSHA-256でハッシュ化した値
-  value = sha256(cloudflare_account_token.terraform_plan.value)
+  environment = local.environments[split("/", each.key)[0]]
+  secret_name = split("/", each.key)[1]
+  value       = each.value
 }
 
-resource "github_actions_environment_secret" "terraform_plan_cloudflare_api_token" {
-  repository  = local.repository
-  environment = github_repository_environment.terraform_plan.environment
-  secret_name = "CLOUDFLARE_API_TOKEN"
-  value       = cloudflare_account_token.terraform_plan.value
+resource "github_actions_environment_secret" "encrypted" {
+  for_each = local.encrypted_secrets
+
+  repository      = local.repository
+  environment     = local.environments[split("/", each.key)[0]]
+  secret_name     = split("/", each.key)[1]
+  key_id          = jsondecode(file("${path.module}/secrets/environments/${each.key}.json")).key_id
+  value_encrypted = jsondecode(file("${path.module}/secrets/environments/${each.key}.json")).value_encrypted
 }
 
-# NOTE: APIトークンで作成したトークンにはAccount API Tokens Writeを付けられないため、ダッシュボードで作成したトークンを変数で受け取る
-resource "github_actions_environment_secret" "terraform_apply_cloudflare_api_token" {
-  repository  = local.repository
-  environment = github_repository_environment.terraform_apply.environment
-  secret_name = "CLOUDFLARE_API_TOKEN"
-  value       = var.cloudflare_api_token_apply
+resource "github_actions_secret" "encrypted" {
+  for_each = local.repository_encrypted_secrets
+
+  repository      = local.repository
+  secret_name     = each.key
+  key_id          = jsondecode(file("${path.module}/secrets/repository/${each.key}.json")).key_id
+  value_encrypted = jsondecode(file("${path.module}/secrets/repository/${each.key}.json")).value_encrypted
 }
 
-resource "github_actions_environment_variable" "terraform_plan_app_client_id" {
+resource "github_actions_environment_variable" "this" {
+  for_each = local.variables
+
   repository    = local.repository
-  environment   = github_repository_environment.terraform_plan.environment
-  variable_name = "PLAN_APP_CLIENT_ID"
-  value         = var.plan_app_client_id
-}
-
-resource "github_actions_environment_secret" "terraform_plan_app_private_key" {
-  repository  = local.repository
-  environment = github_repository_environment.terraform_plan.environment
-  secret_name = "PLAN_APP_PRIVATE_KEY"
-  value       = var.plan_app_private_key
-}
-
-resource "github_actions_environment_variable" "terraform_apply_app_client_id" {
-  repository    = local.repository
-  environment   = github_repository_environment.terraform_apply.environment
-  variable_name = "APPLY_APP_CLIENT_ID"
-  value         = var.apply_app_client_id
-}
-
-resource "github_actions_environment_secret" "terraform_apply_app_private_key" {
-  repository  = local.repository
-  environment = github_repository_environment.terraform_apply.environment
-  secret_name = "APPLY_APP_PRIVATE_KEY"
-  value       = var.apply_app_private_key
-}
-
-resource "github_actions_environment_variable" "flake_lock_app_client_id" {
-  repository    = local.repository
-  environment   = github_repository_environment.flake_lock.environment
-  variable_name = "FLAKE_LOCK_APP_CLIENT_ID"
-  value         = var.flake_lock_app_client_id
-}
-
-resource "github_actions_environment_secret" "flake_lock_app_private_key" {
-  repository  = local.repository
-  environment = github_repository_environment.flake_lock.environment
-  secret_name = "FLAKE_LOCK_APP_PRIVATE_KEY"
-  value       = var.flake_lock_app_private_key
-}
-
-resource "github_actions_environment_secret" "nix_cache_signing_key" {
-  repository  = local.repository
-  environment = github_repository_environment.nix_cache.environment
-  secret_name = "NIX_SIGNING_KEY"
-  value       = var.nix_signing_key
+  environment   = local.environments[split("/", each.key)[0]]
+  variable_name = split("/", each.key)[1]
+  value         = each.value
 }

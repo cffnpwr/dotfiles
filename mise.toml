@@ -54,6 +54,15 @@ go run github.com/cffnpwr/actions/modules/terraform-r2-backend/cmd/generate-sse-
   --recipients-file terraform/bootstrap/recipients.yaml \
   --recipients-key recipients.txt"""
 
+[tasks."tf:bootstrap:seal-secret"]
+description = "Encrypt a secret read from stdin with a public key of GitHub and write it to terraform/bootstrap/secrets/"
+dir = "{{config_root}}"
+# NOTE: タスクの引数（--environment・--name）をseal-github-secretに渡す
+run = """
+go run github.com/cffnpwr/actions/modules/github-app/cmd/seal-github-secret@a800e11a5f6bdfeeb2e96074a90e00e7019d721f \
+  --repo cffnpwr/dotfiles \
+  --output-dir terraform/bootstrap/secrets"""
+
 [tasks.lint]
 description = "Lint formatting, Markdown, YAML, shell scripts and Terraform"
 depends = [
