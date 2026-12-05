@@ -175,6 +175,7 @@ bootstrapのstateを保存するR2 Bucketはbootstrapが作成する。
 そのため、初回はローカルのbackendでapplyし、applyの後にstateをR2 Bucketへ移す。
 
 1. [用意するもの](#用意するもの)を用意し、[環境変数](#環境変数)を設定する
+
 2. `terraform/bootstrap/backend_override.tf`に次の内容を記載する。
    このファイルは`terraform/.gitignore`の`*_override.tf`でGitの管理から除外されている
 
@@ -197,6 +198,7 @@ bootstrapのstateを保存するR2 Bucketはbootstrapが作成する。
    ```
 
 4. [secretの暗号化](#secretの暗号化)の表のsecretをすべて暗号化する
+
 5. bootstrapの残りのリソースをapplyする
 
    ```sh
@@ -205,6 +207,7 @@ bootstrapのstateを保存するR2 Bucketはbootstrapが作成する。
    ```
 
 6. `terraform/bootstrap/backend_override.tf`を削除する
+
 7. stateをR2 Bucketへ移行し、ローカルのstateを削除する
 
    ```sh
@@ -214,6 +217,7 @@ bootstrapのstateを保存するR2 Bucketはbootstrapが作成する。
 
 8. 変更をコミットし、mainブランチにpushする。
    `.github/workflows/terraform-apply.yaml`のworkflowが`terraform/`をapplyする
+
 9. `terraform/`のapplyが成功した後に、`.github/workflows/nix.yaml`のworkflowが成功していることを確認する。
    同じpushで実行したNixのworkflowは、`nix-cache`のsecretが登録される前にアップロードを実行した場合に失敗する。
    失敗した場合はNixのworkflowを再実行する
