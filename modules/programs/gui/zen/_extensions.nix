@@ -1,5 +1,5 @@
 {
-  bitwarden-password-manager = "{446900e4-71c2-419f-a6a7-df9c091e268b}";
+  keyguard = "browser@keyguard.dev";
   web-clipper-obsidian = "clipper@obsidian.md";
   simple-translate = "simple-translate@sienori";
   ublock-origin = "uBlock0@raymondhill.net";
