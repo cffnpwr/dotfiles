@@ -154,6 +154,13 @@
   };
   on-window-detected = [
     {
+      run = "layout floating";
+      "if" = {
+        app-id = "app.zen-browser.zen";
+        window-title-regex-substring = "Little Zen$";
+      };
+    }
+    {
       run = "move-node-to-workspace B";
       "if" = {
         app-id = "app.zen-browser.zen";
