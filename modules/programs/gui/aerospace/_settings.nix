@@ -3,12 +3,47 @@
   after-login-command = [ ];
   after-startup-command = [ ];
   automatically-unhide-macos-hidden-apps = false;
+  config-version = 2;
   default-root-container-layout = "tiles";
   default-root-container-orientation = "auto";
   enable-normalization-flatten-containers = true;
   enable-normalization-opposite-orientation-for-nested-containers = true;
   on-focused-monitor-changed = [
     "move-mouse monitor-lazy-center"
+  ];
+  persistent-workspaces = [
+    "0"
+    "1"
+    "2"
+    "3"
+    "4"
+    "5"
+    "6"
+    "7"
+    "8"
+    "9"
+    "A"
+    "B"
+    "C"
+    "D"
+    "E"
+    "F"
+    "G"
+    "I"
+    "M"
+    "N"
+    "O"
+    "P"
+    "Q"
+    "R"
+    "S"
+    "T"
+    "U"
+    "V"
+    "W"
+    "X"
+    "Y"
+    "Z"
   ];
   start-at-login = false;
   gaps = {
