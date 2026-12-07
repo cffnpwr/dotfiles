@@ -198,7 +198,7 @@
     {
       run = "layout floating";
       "if" = {
-        app-id = "com.bitwarden.desktop";
+        app-id = "com.artemchep.keyguard";
       };
     }
   ];
