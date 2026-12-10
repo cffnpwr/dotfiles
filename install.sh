@@ -121,7 +121,7 @@ main() {
 
   local source_dir
   source_dir=$(fetch_dotfiles "$branch")
-  "$source_dir/mise-tasks/apply" ${host:+"$host"}
+  "$source_dir/scripts/rebuild.sh" switch ${host:+"$host"}
   clone_dotfiles "$source_dir" "$branch"
 }
 

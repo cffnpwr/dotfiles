@@ -8,7 +8,7 @@ includes = ["*.nix"]
 [formatter.shell]
 command = "shfmt"
 options = ["--write"]
-includes = ["*.sh", "mise-tasks/*", "modules/programs/cli/herdr/herdr-attach"]
+includes = ["*.sh", "modules/programs/cli/herdr/herdr-attach"]
 
 [formatter.go]
 command = "gofmt"

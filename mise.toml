@@ -23,6 +23,14 @@ age-plugin-yubikey = { version = "v0.6.0", os = ["macos"] }
 description = "Update flake.lock"
 run = "nix flake update"
 
+[tasks.build]
+description = "Build the configuration for this host without applying it"
+run = "scripts/rebuild.sh build"
+
+[tasks.apply]
+description = "Apply the configuration to this host"
+run = "scripts/rebuild.sh switch"
+
 [tasks.fmt]
 description = "Format Nix, shell scripts, Go, YAML and Terraform"
 # nixfmtはmiseで固定できないため、flake.lockのnixpkgsのnixfmtをPATHに加えて実行
@@ -89,7 +97,7 @@ run = "fd --hidden --exclude .git --type file --extension yaml --extension yml -
 [tasks."lint:shell"]
 description = "Lint shell scripts"
 # shellcheckは.gitignoreを読まないため、.gitignoreに従うfdで対象のファイルを列挙
-run = "fd --hidden --exclude .git --type file -p '(\\.sh|/mise-tasks/.+|/modules/programs/cli/herdr/herdr-attach)$' --exec-batch shellcheck"
+run = "fd --hidden --exclude .git --type file -p '(\\.sh|/modules/programs/cli/herdr/herdr-attach)$' --exec-batch shellcheck"
 
 [tasks."lint:terraform"]
 description = "Lint Terraform"
