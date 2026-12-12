@@ -22,6 +22,7 @@
         globalConfig.settings = {
           experimental = true;
           not_found_auto_install = false;
+          idiomatic_version_file_enable_tools = [ "rust" ];
         };
       };
 
