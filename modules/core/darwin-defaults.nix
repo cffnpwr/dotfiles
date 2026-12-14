@@ -51,6 +51,7 @@
             {
               folder = {
                 path = "${home}/Downloads";
+                arrangement = "date-modified";
                 showas = "grid";
               };
             }
