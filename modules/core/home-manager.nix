@@ -1,5 +1,5 @@
 {
-  flake.modules.darwin.homeManager = { ... }: {
+  dotfiles.modules.common.homeManager = {
     home-manager = {
       useGlobalPkgs = true;
       useUserPackages = true;

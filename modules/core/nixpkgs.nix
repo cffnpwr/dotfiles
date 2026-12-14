@@ -1,6 +1,6 @@
 { inputs, ... }:
 {
-  flake.modules.darwin.nixpkgs = {
+  dotfiles.modules.common.nixpkgs = {
     nixpkgs.config.allowUnfree = true;
     nixpkgs.overlays = [
       # numtideのバイナリキャッシュを使うため、llm-agents.nixのnixpkgsでビルドしたpackagesを使用
