@@ -38,6 +38,7 @@
     inline_blame = {
       enabled = true;
     };
+    worktree_directory = "../.worktrees";
   };
   git_panel = {
     dock = "left";
