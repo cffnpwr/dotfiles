@@ -8,14 +8,16 @@
     };
   };
 
-  flake.modules.homeManager.core = { ... }: {
-    programs.home-manager.enable = true;
+  flake.modules.homeManager.core =
+    { lib, pkgs, ... }:
+    {
+      programs.home-manager.enable = true;
 
-    fonts.fontconfig.enable = true;
+      fonts.fontconfig.enable = true;
 
-    targets.darwin = {
-      copyApps.enable = true;
-      linkApps.enable = false;
+      targets.darwin = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
+        copyApps.enable = true;
+        linkApps.enable = false;
+      };
     };
-  };
 }
