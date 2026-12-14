@@ -2,13 +2,12 @@
   config,
   ...
 }:
+let
+  userConfig = config.dotfiles.users.cffnpwr;
+in
 {
   dotfiles.users.cffnpwr = {
     username = "cffnpwr";
-    homedir = {
-      darwin = "/Users/cffnpwr";
-      linux = "/home/cffnpwr";
-    };
 
     git = {
       username = "cffnpwr";
@@ -20,26 +19,28 @@
 
   dotfiles.modules.common.cffnpwr =
     { pkgs, ... }:
-    let
-      userConfig = config.dotfiles.users.cffnpwr;
-    in
     {
       users.users.${userConfig.username} = {
         description = userConfig.username;
         name = userConfig.username;
         home =
-          if pkgs.stdenv.hostPlatform.isDarwin then userConfig.homedir.darwin else userConfig.homedir.linux;
+          if pkgs.stdenv.hostPlatform.isDarwin then
+            "/Users/${userConfig.username}"
+          else
+            "/home/${userConfig.username}";
       };
     };
 
   flake.modules = {
-    darwin.cffnpwr =
-      { ... }:
-      let
-        userConfig = config.dotfiles.users.cffnpwr;
-      in
-      {
-        system.primaryUser = userConfig.username;
+    darwin.cffnpwr = {
+      system.primaryUser = userConfig.username;
+    };
+
+    nixos.cffnpwr = {
+      users.users.${userConfig.username} = {
+        isNormalUser = true;
+        extraGroups = [ "wheel" ];
       };
+    };
   };
 }
