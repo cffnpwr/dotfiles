@@ -11,6 +11,20 @@ fi
 action=$1
 host=${2:-}
 
+dotfiles_dir="$(cd -- "$(dirname -- "$0")/.." && pwd)"
+
+if [ "$(id -u)" -ne 0 ] && [ "$action" = switch ]; then
+  identity="${XDG_CONFIG_HOME:-$HOME/.config}/age/key.txt"
+
+  # age鍵が無い場合だけ、パスフレーズを入力して復号
+  if [ ! -f "$identity" ]; then
+    mkdir -p "$(dirname -- "$identity")"
+    nix shell --inputs-from "$dotfiles_dir" nixpkgs#age --command \
+      age --decrypt --output "$identity" "$dotfiles_dir/modules/core/secrets/identity.age"
+    chmod 600 "$identity"
+  fi
+fi
+
 # `rebuild.sh switch`はroot権限で実行
 # trusted-usersに含まれないユーザーはflake.nixのsubstituterを使えないためroot権限で実行
 if [ "$(id -u)" -ne 0 ] &&
@@ -18,7 +32,6 @@ if [ "$(id -u)" -ne 0 ] &&
   exec sudo -H env "PATH=$PATH" "NIX_CONFIG=${NIX_CONFIG:-}" "$0" "$@"
 fi
 
-dotfiles_dir="$(cd -- "$(dirname -- "$0")/.." && pwd)"
 # flake.nixのnixConfigを確認なしで使用
 export NIX_CONFIG="${NIX_CONFIG:-}
 accept-flake-config = true"
