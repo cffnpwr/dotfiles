@@ -5,10 +5,14 @@
     extra-substituters = [
       "https://cache.numtide.com"
       "https://nix-cache.cffnpwr.dev"
+      # NixOSの初回の適用でDeterminate Nixをソースからビルドしないために追加
+      "https://install.determinate.systems"
     ];
     extra-trusted-public-keys = [
       "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="
       "nix-cache.cffnpwr.dev-1:yVSfZXVFclp7gBWnVg65wjjWPwIUSdXnscH7i1Tp4Jk="
+      "cache.flakehub.com-3:hJuILl5sVK4iKm86JzgdXW12Y2Hwd5G07qKtHTOcDCM="
+      "cache.flakehub.com-4:Asi8qIv291s0aYLyH6IOnr5Kf6+OF14WVjkE6t3xMio="
     ];
   };
 
