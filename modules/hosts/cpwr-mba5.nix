@@ -1,26 +1,19 @@
 { inputs, config, ... }:
+let
+  userCffnpwr = config.dotfiles.users.cffnpwr;
+in
 {
-  flake.darwinConfigurations.cpwr-mba5 =
-    let
-      module = builtins.attrValues config.flake.modules.darwin;
-    in
-    inputs.nix-darwin.lib.darwinSystem {
-      modules =
-        let
-          userCffnpwr = config.dotfiles.users.cffnpwr;
-        in
-        module
-        ++ [
-          inputs.home-manager.darwinModules.home-manager
-          {
-            nixpkgs.hostPlatform = "aarch64-darwin";
+  flake.modules.darwin."hosts/cpwr-mba5" = {
+    imports = [ inputs.home-manager.darwinModules.home-manager ];
 
-            users.knownUsers = [ userCffnpwr.username ];
-            users.users.${userCffnpwr.username}.uid = 501;
+    nixpkgs.hostPlatform = "aarch64-darwin";
 
-            home-manager.users.${userCffnpwr.username}.imports =
-              builtins.attrValues config.flake.modules.homeManager;
-          }
-        ];
+    users = {
+      knownUsers = [ userCffnpwr.username ];
+      users.${userCffnpwr.username}.uid = 501;
     };
+
+    home-manager.users.${userCffnpwr.username}.imports =
+      builtins.attrValues config.flake.modules.homeManager;
+  };
 }
