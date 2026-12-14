@@ -1,10 +1,14 @@
 {
   flake.modules = {
-    darwin.base = { ... }: {
+    darwin.base = {
       system.stateVersion = "7";
     };
 
-    homeManager.base = { ... }: {
+    nixos.base = {
+      system.stateVersion = "26.11";
+    };
+
+    homeManager.base = {
       home.stateVersion = "26.11";
     };
   };
