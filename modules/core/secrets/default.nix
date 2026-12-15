@@ -19,7 +19,7 @@
       home.activation.decryptAgeIdentity = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
         if [[ ! -f ${lib.escapeShellArg identity} ]]; then
           run mkdir -p ${lib.escapeShellArg (dirOf identity)}
-          run ${lib.getExe pkgs.age} --decrypt --output ${lib.escapeShellArg identity} ${../../secrets/identity.age}
+          run ${lib.getExe pkgs.age} --decrypt --output ${lib.escapeShellArg identity} ${./identity.age}
           run chmod 600 ${lib.escapeShellArg identity}
         fi
       '';
