@@ -9,6 +9,11 @@
     }:
     let
       identity = "${config.xdg.configHome}/age/key.txt";
+
+      agent = config.launchd.agents.activate-agenix;
+
+      waitForAgenixActivation = import ./_wait-for-launchd-job.nix { inherit lib pkgs; };
+      waitTimeoutSeconds = 60;
     in
     {
       imports = [ inputs.agenix.homeManagerModules.default ];
@@ -19,6 +24,15 @@
       # TODO: 以下のPRがマージされたら削除
       # ref: <https://github.com/ryantm/agenix/issues/372>
       launchd.agents.activate-agenix.config.KeepAlive.Crashed = lib.mkForce null;
+
+      home.activation.waitForAgenixActivation =
+        lib.mkIf (pkgs.stdenv.hostPlatform.isDarwin && agent.enable)
+          (
+            lib.hm.dag.entryAfter [ "setupLaunchAgents" "decryptAgeIdentity" ] ''
+              verboseEcho "waiting for agenix activation finished..."
+              run ${waitForAgenixActivation} ${lib.escapeShellArg "${agent.domain}/"}"$UID"/${lib.escapeShellArg agent.config.Label} ${toString waitTimeoutSeconds}
+            ''
+          );
 
       # age鍵が無い場合だけ、パスフレーズを入力して復号
       home.activation.decryptAgeIdentity = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
