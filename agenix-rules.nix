@@ -4,6 +4,9 @@ let
 in
 # すべてのシークレットをPEM形式で暗号化
 builtins.mapAttrs (_: rule: rule // { armor = true; }) {
+  "modules/programs/security/openssh/_secrets/id_ed25519_sk.age" = {
+    publicKeys = [ identity ];
+  };
   "modules/_secrets/github-access-token.age" = {
     publicKeys = [
       identity
