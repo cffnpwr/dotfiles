@@ -45,10 +45,8 @@
         config = {
           Label = serviceName;
           ProgramArguments = [
-            "${lib.getExe pkgs.zsh}"
-            "-l"
-            "-c"
-            "exec herdr server"
+            (lib.getExe pkgs.herdr)
+            "server"
           ];
           RunAtLoad = true;
           KeepAlive = true;
