@@ -56,7 +56,7 @@
       systemd.user.services.${serviceName} = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
         Unit.Description = "herdr server";
         Service = {
-          ExecStart = "${lib.getExe pkgs.zsh} -l -c 'exec herdr server'";
+          ExecStart = "${lib.getExe pkgs.zsh} -l -c 'exec ${lib.getExe pkgs.herdr} server'";
           Restart = "always";
         };
         Install.WantedBy = [ "default.target" ];
