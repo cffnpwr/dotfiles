@@ -32,6 +32,8 @@ in
         kernelPackages = pkgs.linuxPackages_latest;
       };
 
+      networking.interfaces.enp61s0.wakeOnLan.enable = true;
+
       fileSystems = {
         "/boot" = {
           device = "/dev/disk/by-uuid/989C-00BA";
