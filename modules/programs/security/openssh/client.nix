@@ -1,7 +1,18 @@
 {
   flake.modules.homeManager.openssh =
-    { lib, pkgs, ... }:
     {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
+    {
+      age.secrets.id_ed25519_sk = {
+        file = ./_secrets/id_ed25519_sk.age;
+        path = "${config.home.homeDirectory}/.ssh/id_ed25519_sk";
+        mode = "0600";
+      };
+
       programs.ssh = {
         enable = true;
         package = pkgs.openssh;
