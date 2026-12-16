@@ -1,7 +1,12 @@
 { inputs, ... }:
 {
   flake.modules.homeManager.mise =
-    { pkgs, ... }:
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
     {
       programs.mise = {
         enable = true;
@@ -23,8 +28,12 @@
           experimental = true;
           not_found_auto_install = false;
           idiomatic_version_file_enable_tools = [ "rust" ];
+          # GitHub APIのrate limitを回避するためAccess Tokenを設定
+          github.credential_command = "${lib.getExe' pkgs.coreutils "cat"} \"${config.age.secrets.github-access-token.path}\"";
         };
       };
+
+      age.secrets.github-access-token.file = ../../_secrets/github-access-token.age;
 
       # 非対話シェル用（対話シェルではmise activateがこのディレクトリをPATHから外す）
       home.sessionPath = [ "$HOME/.local/share/mise/shims" ];
