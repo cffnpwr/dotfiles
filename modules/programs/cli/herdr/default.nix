@@ -36,7 +36,10 @@
       };
 
       home.file.".local/bin/herdr-attach" = {
-        source = pkgs.replaceVars ./herdr-attach { inherit serviceName; };
+        source = pkgs.replaceVars ./herdr-attach {
+          inherit serviceName;
+          herdr = lib.getExe pkgs.herdr;
+        };
         executable = true;
       };
 

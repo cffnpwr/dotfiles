@@ -25,11 +25,11 @@ Linux)
 esac
 
 deadline=$((SECONDS + timeout_sec))
-until grep -q '"running":true' < <(herdr status server --json 2>/dev/null); do
+until grep -q '"running":true' < <(@herdr@ status server --json 2>/dev/null); do
   if ((SECONDS >= deadline)); then
     fallback_shell "herdr server did not become ready within ${timeout_sec}s"
   fi
   sleep 0.2
 done
 
-exec herdr session attach "$1"
+exec @herdr@ session attach "$1"

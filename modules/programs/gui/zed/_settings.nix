@@ -1,4 +1,9 @@
-{ lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 {
   agent = {
     dock = "right";
@@ -140,12 +145,8 @@
     font_size = 13;
     shell = {
       with_arguments = {
-        program = "/bin/zsh";
-        args = [
-          "-l"
-          "-c"
-          "herdr-attach default"
-        ];
+        program = "${config.home.homeDirectory}/.local/bin/herdr-attach";
+        args = [ "default" ];
       };
     };
   };

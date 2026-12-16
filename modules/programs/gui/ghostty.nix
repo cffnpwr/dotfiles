@@ -1,6 +1,6 @@
 {
   flake.modules.homeManager.ghostty =
-    { pkgs, ... }:
+    { config, pkgs, ... }:
     {
       programs.ghostty = {
         enable = true;
@@ -10,7 +10,7 @@
         settings = {
           adjust-cell-height = "-23%";
           background-opacity = 0.9;
-          command = ''/bin/zsh -l -c "herdr-attach default"'';
+          command = "${config.home.homeDirectory}/.local/bin/herdr-attach default";
           font-family = [
             "0xProto Nerd Font Mono"
             "Koruri"

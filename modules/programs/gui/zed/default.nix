@@ -1,10 +1,15 @@
 {
   flake.modules.homeManager.zed =
-    { lib, pkgs, ... }:
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
     {
       programs.zed-editor = {
         enable = true;
-        userSettings = import ./_settings.nix { inherit lib pkgs; };
+        userSettings = import ./_settings.nix { inherit config lib pkgs; };
         userKeymaps = [
           {
             bindings = {
