@@ -6,7 +6,7 @@
 }:
 let
   inherit (cfg) intermediate;
-  inherit (pkgs.stdenv.hostPlatform) isDarwin isLinux;
+  inherit (pkgs.stdenv.hostPlatform) isLinux;
 
   cfg = config.programs.ardia;
   jsonFormat = pkgs.formats.json { };
@@ -26,7 +26,6 @@ let
         cp "$source" "$out"
       '';
   applyState = pkgs.callPackage ./apply_state/package.nix { };
-  configFilePath = if isDarwin then "ardia/config.json" else "ardia/config/config.json";
 
   # Linuxのardiaは小文字の単語で始まる引数を$ARDIA_CLI_HOME/current/bin/ardiaへ委譲
   linuxPackageWithCli =
@@ -84,19 +83,20 @@ in
           preferences = jsonFormat.generate "ardia-preferences.json" (setting.removeNulls state.preferences);
           extensions = jsonFormat.generate "ardia-extensions.json" state.extensions;
         in
-        # 適用プログラムはLinuxのデータディレクトリをXDG_CONFIG_HOMEから決定
+        # 適用プログラムはLinuxのデータディレクトリをXDG_DATA_HOMEから決定
         lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-          ${lib.optionalString isLinux "XDG_CONFIG_HOME=${lib.escapeShellArg config.xdg.configHome}"} run ${lib.getExe applyState} \
+          ${lib.optionalString isLinux "XDG_DATA_HOME=${lib.escapeShellArg config.xdg.dataHome}"} run ${lib.getExe applyState} \
             --session-settings ${sessionSettings} \
             --profiles ${profiles} \
             --preferences ${preferences} \
             --extensions ${extensions} \
             ${lib.optionalString cfg.quitOnActivation "--quit-running"}
         '';
-    };
 
-    xdg.configFile.${configFilePath} = lib.mkIf (declaredSettings != { }) {
-      source = configFile;
+      # ArdiaはXDG_CONFIG_HOMEを参照せず、ホームディレクトリの.config/ardiaを読み込む
+      file.".config/ardia/config.json" = lib.mkIf (declaredSettings != { }) {
+        source = configFile;
+      };
     };
   };
 }

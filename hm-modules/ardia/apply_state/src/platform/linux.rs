@@ -11,23 +11,23 @@ pub const IS_QUIT_SUPPORTED: bool = false;
 
 const PROC_DIR: &str = "/proc";
 const EXECUTABLE_LINK_NAME: &str = "exe";
-const EXECUTABLE_PATH_SUFFIX: &str = "ardia/chrome";
-const CONFIG_HOME_VARIABLE: &str = "XDG_CONFIG_HOME";
+const EXECUTABLE_PATH_SUFFIX: &str = "ardia/ardia";
+const DATA_HOME_VARIABLE: &str = "XDG_DATA_HOME";
 const HOME_VARIABLE: &str = "HOME";
 
 pub fn find_state_paths() -> anyhow::Result<StatePaths> {
-    let config_home = match env::var_os(CONFIG_HOME_VARIABLE) {
-        Some(config_home) if !config_home.is_empty() => PathBuf::from(config_home),
+    let data_home = match env::var_os(DATA_HOME_VARIABLE) {
+        Some(data_home) if !data_home.is_empty() => PathBuf::from(data_home),
         _ => {
             let home = env::var_os(HOME_VARIABLE)
                 .with_context(|| format!("environment variable `{HOME_VARIABLE}` is not set"))?;
-            PathBuf::from(home).join(".config")
+            PathBuf::from(home).join(".local/share")
         }
     };
-    let data_dir = config_home.join("ardia");
+    let data_dir = data_home.join("ardia-gpui");
     Ok(StatePaths {
-        session_file: data_dir.join("Default/Ardia/linux-session.json"),
-        chromium_dir: data_dir,
+        session_file: data_dir.join("session.json"),
+        chromium_dir: data_dir.join("Chromium"),
     })
 }
 

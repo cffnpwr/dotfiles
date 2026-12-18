@@ -54,14 +54,8 @@ impl<'de, T: Row + DeserializeOwned> Deserialize<'de> for Rows<T> {
 
 impl<T> Default for Rows<T> {
     fn default() -> Self {
-        // Ardiaが保存する形式に合わせ、Linuxではテーブル、macOSでは配列
-        let form = if cfg!(target_os = "linux") {
-            RowForm::Table
-        } else {
-            RowForm::List
-        };
         Self {
-            form,
+            form: RowForm::List,
             items: Vec::new(),
         }
     }
