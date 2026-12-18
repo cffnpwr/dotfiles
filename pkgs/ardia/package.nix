@@ -117,10 +117,11 @@ let
       substituteInPlace "$out"/share/applications/ardia*.desktop \
         --replace-fail "Exec=ardia " "Exec=$out/bin/ardia "
 
-      for executable in chrome chrome-sandbox chrome_crashpad_handler; do
+      # ardiaは同じディレクトリのlibardia_app.soを読み込む
+      for executable in ardia chrome-sandbox chrome_crashpad_handler; do
         patchelf \
           --set-interpreter ${bintools.dynamicLinker} \
-          --set-rpath "$libraryPath" \
+          --set-rpath "$out/lib/ardia:$libraryPath" \
           "$out/lib/ardia/$executable"
       done
 
