@@ -10,6 +10,9 @@
 
       inputs.go-overlay.overlays.default
       inputs.fenix.overlays.default
+
+      # 自作パッケージ
+      (import ../../pkgs)
     ];
   };
 }
