@@ -1,3 +1,9 @@
+monorepo_root = true
+
+[monorepo]
+config_roots = ["hm-modules/ardia/apply_state"]
+lockfile = true
+
 [settings]
 lockfile = true
 lockfile_platforms = ["macos-arm64", "linux-x64", "linux-arm64"]
@@ -72,13 +78,14 @@ go run github.com/cffnpwr/actions/modules/github-app/cmd/seal-github-secret@a800
   --output-dir terraform/bootstrap/secrets"""
 
 [tasks.lint]
-description = "Lint formatting, Markdown, YAML, shell scripts and Terraform"
+description = "Lint formatting, Markdown, YAML, shell scripts, Terraform and Rust"
 depends = [
   "lint:format",
   "lint:markdown",
   "lint:yaml",
   "lint:shell",
   "lint:terraform",
+  "//hm-modules/ardia/apply_state:lint",
 ]
 
 [tasks."lint:format"]
