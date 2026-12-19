@@ -19,6 +19,7 @@ in
       showSidebarButton = "Show the Hide Tabs button in the sidebar.";
       showClearButton = "Show the Clear button in the sidebar.";
       hideToolbarWhileScrolling = "Shrink the toolbar to a strip while the page is scrolled down.";
+      tabStripMode = "Style of the tabs when they are shown across the top.";
     };
 
     tabsAndTopApps = setting.schemaOptions {
@@ -26,7 +27,7 @@ in
       showTopAppBadges = "Show playing or muted badges on Top Apps.";
       fadeUnloadedTabs = "Fade unloaded tabs.";
       strikeSleepingTabs = "Strike through sleeping tabs.";
-      keepTopAppsRunning = "Keep the page of a Top App loaded after it is closed, so that it can still send notifications.";
+      pinnedTabsReopenAtPinnedUrl = "Reopen closed pinned tabs at their pinned URL. When off, they come back on the last page they showed.";
       closedTopAppTiles = "Draw tiles for Top Apps that are not open. When off, they show a faded icon.";
       balancedTopApps = "Grow Top Apps as the sidebar widens, up to four per row.";
       topAppFolders = "Make a folder when one Top App is held over another.";

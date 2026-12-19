@@ -4,7 +4,17 @@ let
 
   jsonType = (pkgs.formats.json { }).type;
 
-  schema = lib.importJSON ./config.schema.json;
+  # Ardiaのsettings.schemaが返す内容と同じファイル
+  rows = lib.importJSON ./setting_schemas.json;
+  # settings.setでは書き込めるが、config.jsonでは設定できないキー
+  ruledKeys = [
+    "customSearchUrl"
+    "newTabUrl"
+    "pageEngine"
+    "protectedVideoInWebKit"
+    "websiteEngines"
+  ];
+  configRows = lib.filter (row: row.writable && !lib.elem row.key ruledKeys) rows;
 
   toType =
     s:
@@ -68,7 +78,11 @@ let
       map removeNulls value
     else
       value;
-  schemaOptions = lib.mapAttrs (toOption [ ]) schema.properties.settings.properties;
+  schemaOptions = lib.listToAttrs (
+    map (
+      row: lib.nameValuePair row.key (toOption [ ] row.key (row.schema // { inherit (row) default; }))
+    ) configRows
+  );
 
   unset =
     type: description:

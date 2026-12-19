@@ -142,6 +142,7 @@ in
     allProfiles =
       setting.schemaOptions {
         showProfileDots = "Show the profile switcher in the sidebar.";
+        mouseButtonsSwitchProfiles = "Switch profiles with the back and forward buttons of the mouse while the pointer is over the sidebar.";
         spacesFollowAppearance = "Make the colors of every profile follow the theme.";
       }
       // {

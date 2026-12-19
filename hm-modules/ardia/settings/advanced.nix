@@ -53,6 +53,7 @@ in
       loadProfilesWhenOpened = null;
       unloadProfilesAfter = null;
       keepActiveSites = "Sites that never go to sleep.";
+      sleepUnusedTabsAfter = "Time after which unused tabs, including pinned tabs, are put to sleep. Takes effect while Memory Saver is on.";
       batterySaverWhen = "When Battery Saver pauses busy background tabs.";
       busyTabWarnings = "Warn when a hidden tab keeps the processor busy.";
     };
@@ -74,7 +75,6 @@ in
 
     commandLineAndAutomation =
       setting.schemaOptions {
-        compactCliPill = "Show the control pill as just an icon and a Stop button while a program controls Ardia.";
         launchActions = null;
         omniboxProviders = null;
       }

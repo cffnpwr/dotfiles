@@ -12,6 +12,8 @@ in
   options.programs.ardia.other =
     setting.schemaOptions {
       mutedSites = null;
+      adaptiveDarkModeSites = null;
+      pageScrollBars = null;
       unreadHiddenSites = null;
       neverTranslateSites = null;
       developerModeSites = null;

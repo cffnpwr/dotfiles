@@ -12,6 +12,7 @@ in
   options.programs.ardia.appearance = {
     look = setting.schemaOptions {
       appearance = "Theme of the interface: automatic, light or dark.";
+      adaptiveDarkMode = "Adapt light websites to dark when Ardia is in dark mode. Sites with their own dark mode stay untouched.";
       interfaceStyle = "Style of the interface: glass or classic.";
       glassTintWithTheme = null;
       glassTintAmount = "Amount of the glass tint.";
@@ -29,6 +30,7 @@ in
       interfaceScale = "Size of the Ardia interface. Web pages are not resized.";
       sidebarTextSize = "Text size of the sidebar.";
       sidebarTextContrast = null;
+      defaultPageZoom = "Default page zoom. Sites zoomed individually keep their own zoom.";
     };
 
     switchingTabs = setting.schemaOptions {

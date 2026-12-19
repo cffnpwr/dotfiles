@@ -15,16 +15,7 @@ let
   declaredSettings = setting.removeNulls intermediate.config;
   undeclaredKeys = lib.subtractLists (lib.attrNames intermediate.config) setting.schemaKeys;
 
-  configFile =
-    pkgs.runCommand "ardia-config.json"
-      {
-        nativeBuildInputs = [ pkgs.check-jsonschema ];
-        source = jsonFormat.generate "ardia-config-unchecked.json" { settings = declaredSettings; };
-      }
-      ''
-        check-jsonschema --schemafile ${./config.schema.json} "$source"
-        cp "$source" "$out"
-      '';
+  configFile = jsonFormat.generate "ardia-config.json" { settings = declaredSettings; };
   applyState = pkgs.callPackage ./apply_state/package.nix { };
 
   # Linuxのardiaは小文字の単語で始まる引数を$ARDIA_CLI_HOME/current/bin/ardiaへ委譲
