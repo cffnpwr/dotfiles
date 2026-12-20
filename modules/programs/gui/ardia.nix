@@ -18,6 +18,8 @@
         enable = true;
         cli.enable = true;
 
+        quitOnActivation = true;
+
         profiles = {
           entries.default = {
             name = "Personal";
