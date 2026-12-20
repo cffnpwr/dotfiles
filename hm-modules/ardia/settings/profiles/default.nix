@@ -24,6 +24,12 @@ let
         type = searchUrlType;
         description = "Search URL in which `%s` stands for the search terms.";
       };
+      brandColor = mkOption {
+        # Ardiaは色を大文字の#RRGGBBで保存
+        type = types.nullOr (types.strMatching "#[0-9A-F]{6}");
+        default = null;
+        description = "Color of the search engine in the address bar, as `#RRGGBB` in upper case.";
+      };
     };
   };
 
