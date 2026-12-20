@@ -16,6 +16,7 @@
 
       programs.ardia = {
         enable = true;
+        cli.enable = true;
 
         profiles = {
           entries.default = {
