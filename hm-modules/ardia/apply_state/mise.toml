@@ -1,0 +1,22 @@
+[settings]
+idiomatic_version_file_enable_tools = ["rust"]
+
+[tasks.lint]
+description = "Check files are formatted and lint"
+depends = ["lint:format", "lint:rust"]
+
+[tasks.format]
+description = "Format Rust code with rustfmt"
+# 一部ルールがnightlyでしか使用できないためformat用にnightlyを導入
+tools = { rust = { version = "nightly-2026-12-13", profile = "minimal", components = [
+  "rustfmt",
+] } }
+run = "cargo fmt"
+
+[tasks."lint:format"]
+description = "Check files are formatted"
+run = "mise run format -- --check"
+
+[tasks."lint:rust"]
+description = "Lint Rust code with clippy"
+run = "cargo clippy --all-targets -- -D warnings"

@@ -63,6 +63,12 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # rust-toolchain.tomlが指定するRustのツールチェーンを使うため、fenixから導入
+    fenix = {
+      url = "github:nix-community/fenix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # nix-homebrewで使用するhomebrew tap
     homebrew-homebrew-core = {
       url = "github:Homebrew/homebrew-core";

@@ -1,0 +1,41 @@
+[package]
+name = "ardia-apply-state"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+anyhow = "=1.0.105"
+clap = { version = "=4.6.10", features = ["derive"] }
+env_logger = "0.11.13"
+hex = "=0.4.3"
+hmac = "=0.13.0"
+log = "=0.4.35"
+serde = { version = "=1.0.230", features = ["derive"] }
+serde_json = { version = "=1.0.157", features = [
+  "float_roundtrip",
+  "preserve_order",
+] }
+sha2 = "=0.11.3"
+
+[lints.clippy]
+absolute_paths = "deny"
+all = "deny"
+allow_attributes_without_reason = "deny"
+clone_on_ref_ptr = "deny"
+manual_assert = "deny"
+mod_module_files = "deny"
+panic = "deny"
+pedantic = "deny"
+unused_trait_names = "deny"
+unwrap_used = "deny"
+
+[lints.rust]
+warnings = "deny"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+nix = { version = "=0.32.0", default-features = false, features = ["signal"] }
+objc2-app-kit = { version = "=0.3.2", default-features = false, features = ["std", "NSRunningApplication", "libc"] }
+objc2-core-foundation = { version = "=0.3.2", default-features = false, features = ["std", "CFString", "CFBase"] }
+objc2-foundation = { version = "=0.3.2", default-features = false, features = ["std", "NSString", "NSArray"] }
+objc2-io-kit = { version = "=0.3.2", default-features = false, features = ["std", "libc"] }
