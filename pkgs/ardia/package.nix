@@ -150,6 +150,7 @@ stdenvNoCC.mkDerivation (
         inherit (sources.settingSchemas) url;
         sha256 = sources.settingSchemas.hash;
       };
+      updateScript = ./update.sh;
     };
 
     meta = {

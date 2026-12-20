@@ -32,6 +32,8 @@ stdenvNoCC.mkDerivation {
     runHook postInstall
   '';
 
+  passthru.updateScript = ./update.sh;
+
   meta = {
     description = "Command line tool to control the Ardia browser";
     homepage = "https://docs.ardia.dev/cli";
