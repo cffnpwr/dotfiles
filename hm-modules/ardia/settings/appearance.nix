@@ -23,6 +23,7 @@ in
       extendWebsiteColor = "Extend the website color into the tab bar.";
       selectedTabGlow = "Glow around the selected tab.";
       selectedTopApp = "How the selected Top App is marked.";
+      appIconTintWithTheme = "Tint the Default app icon with the profile color.";
     };
 
     windowButtons = setting.schemaOptions {
@@ -40,6 +41,8 @@ in
       tabSwitcherOrder = "Order in which ⌃Tab goes through tabs: most recently used first (`recent`) or down the tab list (`inOrder`).";
       tabSwitcherView = "What the tab switcher shows: page previews (`thumbnails`), a compact list of titles and sites, or nothing.";
       afterClosingTab = "Tab that is selected after a tab is closed.";
+      tabSwitcherProfiles = "Which tabs the tab switcher lists: the tabs of the current profile, or of every profile in the window.";
+      slidingTabHighlight = "Slide the highlight of the selected tab when the selection changes.";
     };
 
     toolbar = setting.schemaOptions {
@@ -47,6 +50,7 @@ in
       commandBarPlacement = "Where ⌘L opens the command bar: at the address (`field`) or in the center of the window (`centred`). With `centredOnClick`, clicking the address opens it in the center too.";
       compactToolbar = null;
       addressBarButtons = "When the address bar buttons are shown. `hover` hides them until the pointer is over the address bar.";
+      addressBarAction = "Action of the button at the end of the address bar.";
       minimalismMode = "Show only the tabs and the page, without the toolbar.";
       minimalismPinnedIcons = null;
       showBookmarks = null;
@@ -58,6 +62,7 @@ in
       borderlessMode = null;
       pageFrameZeroInFullScreen = "Remove the frame around the page in full screen.";
       pageFrameZeroWhenTabsHidden = null;
+      dragWindowFromAnySite = "Move the window by dragging a blank part of the toolbar of a site.";
       tabCornerRadius = "Corner radius of tabs, in points.";
     };
   };

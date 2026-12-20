@@ -1,17 +1,17 @@
 {
-  "version": "0.2.51",
+  "version": "0.2.52",
   "sources": {
     "aarch64-darwin": {
-      "url": "https://github.com/ardia-browser/ardia/releases/download/v0.2.51/Ardia-0.2.51.dmg",
-      "hash": "sha256-hWR9nWSHdjNItRygKPOm9kYizq+MpJJtCV6EdLjPd5A="
+      "url": "https://github.com/ardia-browser/ardia/releases/download/v0.2.52/Ardia-0.2.52.dmg",
+      "hash": "sha256-0cj98kfyyysnHJ4fOTcHhj3xvcOINlp/noslm8QofTU="
     },
     "x86_64-linux": {
-      "url": "https://github.com/ardia-browser/ardia/releases/download/v0.2.51/Ardia-0.2.51-linux-x64.tar.xz",
-      "hash": "sha256-+mrvpR/2urPtmVXJZDXZU2diLowMl0ZnX54V+/dlikg="
+      "url": "https://github.com/ardia-browser/ardia/releases/download/v0.2.52/Ardia-0.2.52-linux-x64.tar.xz",
+      "hash": "sha256-4M1yNt8sD7l8dYoaj7iMvvC+ZBjNgBy5sTSSNGqbRBQ="
     }
   },
   "settingSchemas": {
-    "url": "https://raw.githubusercontent.com/ardia-browser/ardia/v0.2.51/crates/ardia-app/src/control_ops/setting_schemas.json",
-    "hash": "sha256-l3+QQPG1qvN5viPyJMrE2OrTAisA9ruibDl6jCjEqIg="
+    "url": "https://raw.githubusercontent.com/ardia-browser/ardia/v0.2.52/crates/ardia-app/src/control_ops/setting_schemas.json",
+    "hash": "sha256-qhkJPwxMrQYTeBXxr1iSxiiceJn/KX4wvcUWqIC0IAA="
   }
 }

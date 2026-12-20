@@ -25,6 +25,7 @@ in
       cmdClickCreatesTabGroup = "Put the background tab opened by ⌘-clicking a link in a tab group with the page the link was clicked on.";
       optShiftClickOpensInGroup = "Open the tab in a group with the current tab on ⌥⇧-click.";
       mouseGestures = "Run commands by holding the right mouse button and drawing on a page.";
+      middleClickAutoscroll = "Scroll by pressing the middle mouse button on a page and moving the pointer. Takes effect after Ardia is restarted.";
     };
   };
 

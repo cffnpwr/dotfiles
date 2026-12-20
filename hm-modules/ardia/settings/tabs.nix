@@ -63,6 +63,7 @@ in
       peekLinksToOtherSites = "Open links to other sites from Top Apps and pinned tabs in Peek.";
       newTabLinksOpenIn = "Where links that would open a new tab are opened.";
       popupsOpenAsTabs = "Open pop-up windows from pages as tabs.";
+      openLinksInApps = "Open links to a site installed as an app in that app.";
       peekButtons = "Where the Close, Open as Tab and Split View buttons of Peek are shown: in the title bar (`top`) or beside it.";
     };
 
@@ -70,6 +71,14 @@ in
       cleanUpInactiveTabsAfterMinutes = "Minutes after which unused tabs are closed.";
       suggestCleanUp = "Suggest a clean-up of tabs.";
       tidyTabs = "Group tabs by site once there are more than six.";
+    };
+
+    pictureInPictureCaptions = setting.schemaOptions {
+      pipCaptionSize = "Text size of captions in Picture in Picture, in percent.";
+      pipCaptionOpacity = "Background opacity of captions in Picture in Picture, in percent.";
+      pipCaptionWeight = "Text weight of captions in Picture in Picture.";
+      pipCaptionPosition = "Position of captions in Picture in Picture.";
+      pipCaptionLines = "Maximum number of caption lines in Picture in Picture.";
     };
   };
 
@@ -80,6 +89,7 @@ in
       cfg.newTabs
       cfg.links
       cfg.cleanUp
+      cfg.pictureInPictureCaptions
     ];
     state.sessionSettings = {
       inherit (cfg.newTabs) newTabUrl;

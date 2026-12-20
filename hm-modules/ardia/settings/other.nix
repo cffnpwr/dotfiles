@@ -17,6 +17,7 @@ in
       mutedSites = null;
       adaptiveDarkModeSites = null;
       pageScrollBars = null;
+      copyUrlHintsShown = null;
       unreadHiddenSites = null;
       neverTranslateSites = null;
       developerModeSites = null;
