@@ -18,7 +18,7 @@
         enable = true;
         cli.enable = true;
 
-        quitOnActivation = true;
+        quitOnActivation = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin true;
 
         profiles = {
           entries.default = {
@@ -42,7 +42,7 @@
             saveAndFillCards = false;
           };
 
-          extensions = {
+          extensions = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
             keyguard.id = "pbgoonibllaljhcpadklliddccmhdehh";
             web-clipper-obsidian.id = "cnjifjpddelmedmihgijeibhnjfabmlf";
             tabwrangler.id = "egnjhciaieeiiohknchakcodbpgjnchh";
