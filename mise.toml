@@ -29,6 +29,11 @@ age-plugin-yubikey = { version = "v0.6.0", os = ["macos"] }
 description = "Update flake.lock"
 run = "nix flake update"
 
+[tasks."update:package"]
+description = "Run the updateScript of a package in pkgs"
+usage = 'arg "<package>" help="Attribute name of the package"'
+run = 'exec "$(nix eval --raw ".#$usage_package.updateScript")"'
+
 [tasks.build]
 description = "Build the configuration for this host without applying it"
 run = "scripts/rebuild.sh build"
