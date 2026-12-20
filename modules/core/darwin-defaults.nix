@@ -31,7 +31,7 @@
           wvous-tr-corner = 1;
 
           persistent-apps = [
-            { app = "${hmApps}/Zen Browser (Beta).app"; }
+            { app = "${hmApps}/Ardia.app"; }
             { app = "${hmApps}/Ghostty.app"; }
             { app = "/System/Applications/System Settings.app"; }
           ];

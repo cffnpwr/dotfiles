@@ -669,8 +669,7 @@
         "netbirdio-homebrew-tap": "netbirdio-homebrew-tap",
         "nix-darwin": "nix-darwin",
         "nix-homebrew": "nix-homebrew",
-        "nixpkgs": "nixpkgs_4",
-        "zen-browser": "zen-browser"
+        "nixpkgs": "nixpkgs_4"
       }
     },
     "rust-analyzer-src": {
@@ -732,29 +731,6 @@
       "original": {
         "owner": "nix-systems",
         "repo": "default",
-        "type": "github"
-      }
-    },
-    "zen-browser": {
-      "inputs": {
-        "home-manager": [
-          "home-manager"
-        ],
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1797556629,
-        "narHash": "sha256-orxftB6R2Y8RGMtcNyvl6rDz81o6MlTXODvMnaL+CqM=",
-        "owner": "0xc000022070",
-        "repo": "zen-browser-flake",
-        "rev": "39d32b6d85a017ded83395cf74b350c4589cdf1b",
-        "type": "github"
-      },
-      "original": {
-        "owner": "0xc000022070",
-        "repo": "zen-browser-flake",
         "type": "github"
       }
     }
