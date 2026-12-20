@@ -59,6 +59,11 @@ in
       }
     ];
 
+    # Ardia CLIが有効な場合、デフォルトでCLI制御を有効化
+    programs.ardia.advanced.commandLineAndAutomation.cliControl = lib.mkIf cfg.cli.enable (
+      lib.mkDefault true
+    );
+
     home = {
       packages =
         if isLinux && cfg.cli.enable then
