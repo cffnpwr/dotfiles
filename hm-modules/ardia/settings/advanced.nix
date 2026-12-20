@@ -84,6 +84,7 @@ in
       // {
         cliControl = setting.unset types.bool "Accept control from programs such as the `ardia` command.";
         showCliPill = setting.unset types.bool "Show the program controlling Ardia at the bottom of the page.";
+        cliPrivateWindows = setting.unset types.bool "Let programs open private windows.";
       };
   };
 
@@ -106,7 +107,7 @@ in
         engineSwitchCarriesSiteData
         ;
       inherit (cfg.webKitPages) webKitFraudWarnings;
-      inherit (cfg.commandLineAndAutomation) cliControl showCliPill;
+      inherit (cfg.commandLineAndAutomation) cliControl showCliPill cliPrivateWindows;
     };
     state.preferences = {
       enable_do_not_track = chromiumSettings.doNotTrack;

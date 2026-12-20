@@ -124,6 +124,7 @@ in
           type = types.nullOr (types.listOf searchEngineType);
           default = null;
         };
+        customSiteSearches = setting.unset (types.listOf searchEngineType) "Sites searched from the address bar by typing their keyword.";
         customSearchUrl = setting.unset searchUrlType "Search URL in which `%s` stands for the search terms. It is added as the search engine with the identifier `custom`.";
       };
 
@@ -160,7 +161,7 @@ in
       cfg.allProfiles
     ];
     state.sessionSettings = {
-      inherit (cfg.search) customSearchEngines customSearchUrl;
+      inherit (cfg.search) customSearchEngines customSiteSearches customSearchUrl;
       inherit (cfg.allProfiles) defaultProfileId;
     };
     state.profiles = lib.mapAttrs (
