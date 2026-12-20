@@ -37,7 +37,7 @@
 }:
 let
   sources = builtins.fromJSON (builtins.readFile ./sources.json);
-  source = sources.${stdenvNoCC.hostPlatform.system};
+  source = sources.sources.${stdenvNoCC.hostPlatform.system};
 
   linuxLibraries = [
     alsa-lib
@@ -140,7 +140,7 @@ stdenvNoCC.mkDerivation (
     pname = "ardia";
     version = sources.version;
 
-    src = fetchurl { inherit (source) url sha256; };
+    src = fetchurl { inherit (source) url hash; };
 
     dontConfigure = true;
     dontBuild = true;
@@ -151,7 +151,7 @@ stdenvNoCC.mkDerivation (
       changelog = "https://ardia.dev/release-notes/${finalAttrs.version}/";
       license = lib.licenses.gpl3Only;
       sourceProvenance = [ lib.sourceTypes.binaryNativeCode ];
-      platforms = lib.attrNames (removeAttrs sources [ "version" ]);
+      platforms = lib.attrNames sources.sources;
       mainProgram = "ardia";
     };
   }

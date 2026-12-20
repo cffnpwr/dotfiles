@@ -6,13 +6,13 @@
 }:
 let
   sources = builtins.fromJSON (builtins.readFile ./sources.json);
-  source = sources.${stdenvNoCC.hostPlatform.system};
+  source = sources.sources.${stdenvNoCC.hostPlatform.system};
 in
 stdenvNoCC.mkDerivation {
   pname = "ardia-cli";
   version = sources.version;
 
-  src = fetchurl { inherit (source) url sha256; };
+  src = fetchurl { inherit (source) url hash; };
 
   nativeBuildInputs = lib.optionals stdenvNoCC.hostPlatform.isElf [ autoPatchelfHook ];
 
@@ -37,7 +37,7 @@ stdenvNoCC.mkDerivation {
     homepage = "https://docs.ardia.dev/cli";
     license = lib.licenses.asl20;
     sourceProvenance = [ lib.sourceTypes.binaryNativeCode ];
-    platforms = lib.attrNames (removeAttrs sources [ "version" ]);
+    platforms = lib.attrNames sources.sources;
     mainProgram = "ardia";
   };
 }

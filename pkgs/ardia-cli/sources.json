@@ -1,11 +1,13 @@
 {
   "version": "0.9.0",
-  "aarch64-darwin": {
-    "url": "https://github.com/ardia-browser/plugins/releases/download/cli-v0.9.0/ardia-cli-0.9.0-macos-arm64.tar.gz",
-    "sha256": "sha256-00PcH/IzMcm1oFdZ+9izkCqHLYTrv2unm2Y7B5mwwzM="
-  },
-  "x86_64-linux": {
-    "url": "https://github.com/ardia-browser/plugins/releases/download/cli-v0.9.0/ardia-cli-0.9.0-linux-x64.tar.gz",
-    "sha256": "sha256-CF1aqW1sKLf6hLERX3fNVrUOKNqHNQNJqozeDWNd9u8="
+  "sources": {
+    "aarch64-darwin": {
+      "url": "https://github.com/ardia-browser/plugins/releases/download/cli-v0.9.0/ardia-cli-0.9.0-macos-arm64.tar.gz",
+      "hash": "sha256-00PcH/IzMcm1oFdZ+9izkCqHLYTrv2unm2Y7B5mwwzM="
+    },
+    "x86_64-linux": {
+      "url": "https://github.com/ardia-browser/plugins/releases/download/cli-v0.9.0/ardia-cli-0.9.0-linux-x64.tar.gz",
+      "hash": "sha256-CF1aqW1sKLf6hLERX3fNVrUOKNqHNQNJqozeDWNd9u8="
+    }
   }
 }

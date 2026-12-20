@@ -1,11 +1,13 @@
 {
   "version": "0.2.51",
-  "aarch64-darwin": {
-    "url": "https://github.com/ardia-browser/ardia/releases/download/v0.2.51/Ardia-0.2.51.dmg",
-    "sha256": "sha256-hWR9nWSHdjNItRygKPOm9kYizq+MpJJtCV6EdLjPd5A="
-  },
-  "x86_64-linux": {
-    "url": "https://github.com/ardia-browser/ardia/releases/download/v0.2.51/Ardia-0.2.51-linux-x64.tar.xz",
-    "sha256": "sha256-+mrvpR/2urPtmVXJZDXZU2diLowMl0ZnX54V+/dlikg="
+  "sources": {
+    "aarch64-darwin": {
+      "url": "https://github.com/ardia-browser/ardia/releases/download/v0.2.51/Ardia-0.2.51.dmg",
+      "hash": "sha256-hWR9nWSHdjNItRygKPOm9kYizq+MpJJtCV6EdLjPd5A="
+    },
+    "x86_64-linux": {
+      "url": "https://github.com/ardia-browser/ardia/releases/download/v0.2.51/Ardia-0.2.51-linux-x64.tar.xz",
+      "hash": "sha256-+mrvpR/2urPtmVXJZDXZU2diLowMl0ZnX54V+/dlikg="
+    }
   }
 }
