@@ -11,7 +11,10 @@ let
   cfg = config.programs.ardia;
   jsonFormat = pkgs.formats.json { };
 
-  setting = import ./schema.nix { inherit lib pkgs; };
+  setting = import ./schema.nix {
+    inherit lib pkgs;
+    inherit (config.programs.ardia) package;
+  };
   declaredSettings = setting.removeNulls intermediate.config;
   undeclaredKeys = lib.subtractLists (lib.attrNames intermediate.config) setting.schemaKeys;
 

@@ -7,7 +7,10 @@
 let
   inherit (lib) mkOption types;
 
-  setting = import ../schema.nix { inherit lib pkgs; };
+  setting = import ../schema.nix {
+    inherit lib pkgs;
+    inherit (config.programs.ardia) package;
+  };
 
   cfg = config.programs.ardia.advanced;
   inherit (cfg.browsing) chromiumSettings;

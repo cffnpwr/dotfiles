@@ -9,5 +9,9 @@
       "url": "https://github.com/ardia-browser/ardia/releases/download/v0.2.51/Ardia-0.2.51-linux-x64.tar.xz",
       "hash": "sha256-+mrvpR/2urPtmVXJZDXZU2diLowMl0ZnX54V+/dlikg="
     }
+  },
+  "settingSchemas": {
+    "url": "https://raw.githubusercontent.com/ardia-browser/ardia/v0.2.51/crates/ardia-app/src/control_ops/setting_schemas.json",
+    "hash": "sha256-l3+QQPG1qvN5viPyJMrE2OrTAisA9ruibDl6jCjEqIg="
   }
 }

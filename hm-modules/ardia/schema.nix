@@ -1,20 +1,24 @@
-{ lib, pkgs }:
+{
+  lib,
+  pkgs,
+  package,
+}:
 let
   inherit (lib) types;
 
   jsonType = (pkgs.formats.json { }).type;
 
   # Ardiaのsettings.schemaが返す内容と同じファイル
-  rows = lib.importJSON ./setting_schemas.json;
-  # settings.setでは書き込めるが、config.jsonでは設定できないキー
-  ruledKeys = [
+  rows = lib.importJSON package.settingSchemas;
+  # Ardiaが書き換えを拒否する設定のキー
+  rejectedKeys = [
     "customSearchUrl"
     "newTabUrl"
     "pageEngine"
     "protectedVideoInWebKit"
     "websiteEngines"
   ];
-  configRows = lib.filter (row: row.writable && !lib.elem row.key ruledKeys) rows;
+  configRows = lib.filter (row: row.writable && !lib.elem row.key rejectedKeys) rows;
 
   toType =
     s:

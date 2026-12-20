@@ -145,6 +145,13 @@ stdenvNoCC.mkDerivation (
     dontConfigure = true;
     dontBuild = true;
 
+    passthru = {
+      settingSchemas = builtins.fetchurl {
+        inherit (sources.settingSchemas) url;
+        sha256 = sources.settingSchemas.hash;
+      };
+    };
+
     meta = {
       description = "Chromium-based web browser with a sidebar for tabs";
       homepage = "https://ardia.dev/";
