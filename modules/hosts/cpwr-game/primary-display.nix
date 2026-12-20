@@ -8,10 +8,7 @@
       ...
     }:
     let
-      setupVar = pkgs.fetchurl {
-        url = "https://github.com/datasone/setup_var.efi/releases/download/0.3.1/setup_var.efi";
-        hash = "sha256-y+V3e2EnbT81BqKLNIRTJukvbBcb/1kXfjkS/iD0mEA=";
-      };
+      setupVar = pkgs.callPackage ./_setup-var.nix { };
 
       # 0xA45はPrimary Display（0: IGFX・1: PEG・2: PCI・3: Auto・4: SG）
       arguments = "--reboot=auto Setup(1):0xA45=0x01";
@@ -30,7 +27,7 @@
       efiSysMountPoint = config.boot.loader.efi.efiSysMountPoint;
     in
     {
-      boot.loader.systemd-boot.extraFiles.${espPath} = setupVar;
+      boot.loader.systemd-boot.extraFiles.${espPath} = "${setupVar}/setup_var.efi";
 
       # ReadyToBootより前に実行されるDriver####のロードオプションとしてsetup_var.efiを登録
       systemd.services.register-set-primary-display = {
