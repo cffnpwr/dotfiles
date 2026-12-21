@@ -1,5 +1,5 @@
 {
-  # ファームウェアの設定画面に無いPrimary DisplayをPEG（外部GPU）に設定
+  # ファームウェアの設定を起動時にsetup_var.efiで書き込む
   flake.modules.nixos."hosts/cpwr-game" =
     {
       config,
@@ -10,8 +10,13 @@
     let
       setupVar = pkgs.callPackage ./_setup-var.nix { };
 
-      # 0xA45はPrimary Display（0: IGFX・1: PEG・2: PCI・3: Auto・4: SG）
-      arguments = "--reboot=auto Setup(1):0xA45=0x01";
+      # Setupのオフセットと値
+      settings = [
+        # Primary Display（0: IGFX・1: PEG・2: PCI・3: Auto・4: SG）
+        "Setup(1):0xA45=0x01"
+      ];
+
+      arguments = "--reboot=auto ${lib.concatStringsSep " " settings}";
       argumentsFile = pkgs.runCommand "setup-var-arguments" { } ''
         printf -- ${
           lib.escapeShellArg (
@@ -21,8 +26,9 @@
         } > $out
       '';
 
-      label = "Set Primary Display to PEG";
+      label = "Apply firmware setup";
       espPath = "EFI/tools/setup_var.efi";
+      loader = "\\" + lib.replaceStrings [ "/" ] [ "\\" ] espPath;
 
       efiSysMountPoint = config.boot.loader.efi.efiSysMountPoint;
     in
@@ -30,8 +36,8 @@
       boot.loader.systemd-boot.extraFiles.${espPath} = "${setupVar}/setup_var.efi";
 
       # ReadyToBootより前に実行されるDriver####のロードオプションとしてsetup_var.efiを登録
-      systemd.services.register-set-primary-display = {
-        description = "Register UEFI driver load option to set Primary Display";
+      systemd.services.register-firmware-setup = {
+        description = "Register UEFI driver load option to apply firmware setup";
         wantedBy = [ "multi-user.target" ];
         unitConfig = {
           ConditionPathExists = "/sys/firmware/efi/efivars";
@@ -44,12 +50,26 @@
         path = [
           pkgs.efibootmgr
           pkgs.gnugrep
+          pkgs.gnused
           pkgs.util-linux
         ];
         script = ''
-          if efibootmgr --driver | grep --quiet --fixed-strings ${lib.escapeShellArg "* ${label}"}; then
-            exit 0
+          label=${lib.escapeShellArg label}
+          loader=${lib.escapeShellArg loader}
+          arguments=${lib.escapeShellArg arguments}
+
+          entries=$(efibootmgr --driver --unicode | grep --fixed-strings -- "$loader" || true)
+
+          # 登録済みの項目がラベル・引数とも一致する場合は何もしない
+          if [ "$(printf '%s' "$entries" | grep --count "")" -eq 1 ]; then
+            case "$entries" in
+              *"* $label"$'\t'*"$loader$arguments") exit 0 ;;
+            esac
           fi
+
+          printf '%s\n' "$entries" | sed --quiet 's/^Driver\([0-9A-F]\{4\}\).*/\1/p' | while read -r number; do
+            efibootmgr --driver --bootnum "$number" --delete-bootnum
+          done
 
           partition=$(findmnt --noheadings --output SOURCE ${lib.escapeShellArg efiSysMountPoint})
           disk=$(lsblk --noheadings --output PKNAME "$partition")
@@ -57,8 +77,8 @@
 
           efibootmgr --driver --create --full-dev-path \
             --disk "/dev/$disk" --part "$number" \
-            --loader ${lib.escapeShellArg ("\\" + lib.replaceStrings [ "/" ] [ "\\" ] espPath)} \
-            --label ${lib.escapeShellArg label} \
+            --loader "$loader" \
+            --label "$label" \
             --append-binary-args ${argumentsFile}
         '';
       };
