@@ -7,12 +7,14 @@
       "https://nix-cache.cffnpwr.dev"
       # NixOSの初回の適用でDeterminate Nixをソースからビルドしないために追加
       "https://install.determinate.systems"
+      "https://noctalia.cachix.org"
     ];
     extra-trusted-public-keys = [
       "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="
       "nix-cache.cffnpwr.dev-1:yVSfZXVFclp7gBWnVg65wjjWPwIUSdXnscH7i1Tp4Jk="
       "cache.flakehub.com-3:hJuILl5sVK4iKm86JzgdXW12Y2Hwd5G07qKtHTOcDCM="
       "cache.flakehub.com-4:Asi8qIv291s0aYLyH6IOnr5Kf6+OF14WVjkE6t3xMio="
+      "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="
     ];
   };
 
@@ -46,6 +48,9 @@
 
     # numtideのバイナリキャッシュを使うため、nixpkgsをfollowsしない
     llm-agents.url = "github:numtide/llm-agents.nix";
+
+    # Noctaliaのバイナリキャッシュを使うため、キャッシュ済みのコミットを指すcachixブランチを参照し、nixpkgsをfollowsしない
+    noctalia.url = "github:noctalia-dev/noctalia/cachix";
 
     # nixpkgsの更新を待たずにmiseのリリースを使うため、jdx/miseのflakeから導入
     mise = {
