@@ -96,7 +96,10 @@ in
       example = {
         simple-translate.id = "ibplnjkanclpjokhdolnendpplpjiace";
       };
-      description = "Extensions installed from the Chrome Web Store.";
+      description = ''
+        Extensions installed from the Chrome Web Store.
+        Those not listed here are removed.
+      '';
     };
   };
 
