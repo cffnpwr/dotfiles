@@ -1,25 +1,19 @@
-{ lib, pkgs, ... }:
+{ lib, ... }:
 {
   imports = [
     ./intermediate.nix
     ./settings/general.nix
-    ./settings/profiles
+    ./settings/profiles.nix
     ./settings/tabs.nix
     ./settings/appearance.nix
-    ./settings/automations.nix
     ./settings/shortcuts.nix
     ./settings/advanced.nix
-    ./settings/other.nix
   ];
 
   options.programs.ardia = {
     enable = lib.mkEnableOption "Ardia";
-    package = lib.mkPackageOption pkgs "ardia" { };
 
-    cli = {
-      enable = lib.mkEnableOption "Ardia CLI";
-      package = lib.mkPackageOption pkgs "ardia-cli" { };
-    };
+    cli.enable = lib.mkEnableOption "Ardia CLI";
 
     quitOnActivation = lib.mkOption {
       type = lib.types.bool;

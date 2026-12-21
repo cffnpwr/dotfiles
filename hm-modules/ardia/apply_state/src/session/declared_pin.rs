@@ -7,7 +7,6 @@ use crate::session::tab::{Tab, TabPage, TabPin, default_zoom};
 pub const MANAGED_TAB_ID_PREFIX: &str = "tab-hm-";
 const MANAGED_TAB_ID_DIGEST_BYTES: usize = 8;
 const TILE_PIN_NAME: &str = "tile";
-const ROW_PIN_NAME: &str = "row";
 
 pub struct DeclaredPin {
     pub id: String,
@@ -83,10 +82,6 @@ impl DeclaredPin {
         )
     }
 
-    pub fn pinned_tab(profile_id: &str, url: &str) -> Self {
-        Self::new(profile_id, url, ROW_PIN_NAME, TabPin::Row)
-    }
-
     fn new(profile_id: &str, url: &str, pin_name: &str, pin: TabPin) -> Self {
         let digest = Sha256::digest(format!("{profile_id}\n{pin_name}\n{url}"));
         let suffix = hex::encode(&digest[..MANAGED_TAB_ID_DIGEST_BYTES]);
@@ -118,19 +113,12 @@ impl DeclaredPin {
             zoom: default_zoom(),
             custom_title: None,
             custom_icon: None,
-            tile_letters: None,
             pinned_url: Some(self.url.clone()),
             page: TabPage::default(),
             opener_id: None,
-            link_opener_id: None,
-            live_item: None,
             pin_key: None,
-            engine: None,
-            chrome_opened: None,
             created_at: now_ms,
             last_active_at: now_ms,
-            restored_at: None,
-            unseen: None,
             rest: Map::new(),
         }
     }
@@ -139,7 +127,6 @@ impl DeclaredPin {
         ParkedTab {
             id: self.id.clone(),
             group_id: None,
-            restore_from: None,
             url: self.url.clone(),
             title: self.url.clone(),
             favicon: None,
@@ -150,9 +137,6 @@ impl DeclaredPin {
             custom_icon: None,
             profile_id: profile_id.to_owned(),
             pinned_url: Some(self.url.clone()),
-            engine: None,
-            last_active_at: None,
-            tile_letters: None,
             rest: Map::new(),
         }
     }

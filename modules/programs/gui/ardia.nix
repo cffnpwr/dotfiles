@@ -37,17 +37,14 @@
             ];
           };
 
-          search = {
-            searchSuggestions = true;
-            customSiteSearches = [
-              {
-                id = "site-mxxcjs2c-1";
-                name = "Google Translate";
-                keyword = "tr";
-                url = "https://translate.google.co.jp/?hl=ja&sl=auto&tl=ja&text=%s&op=translate";
-              }
-            ];
-          };
+          search.customSiteSearches = [
+            {
+              id = "site-mxxcjs2c-1";
+              name = "Google Translate";
+              keyword = "tr";
+              url = "https://translate.google.co.jp/?hl=ja&sl=auto&tl=ja&text=%s&op=translate";
+            }
+          ];
 
           passwordsAndAutofill = {
             saveAndFillPasswords = false;
@@ -67,7 +64,6 @@
         tabs = {
           layout.autoHideTabs = true;
           tabsAndTopApps = {
-            pinnedTabsReopenAtPinnedUrl = true;
             balancedTopApps = true;
             autoPictureInPicture = false;
           };

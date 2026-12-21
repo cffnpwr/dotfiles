@@ -11,12 +11,8 @@ let
   cfg = config.programs.ardia;
   jsonFormat = pkgs.formats.json { };
 
-  setting = import ./schema.nix {
-    inherit lib pkgs;
-    inherit (config.programs.ardia) package;
-  };
+  setting = import ./schema.nix { inherit lib pkgs; };
   declaredSettings = setting.removeNulls intermediate.config;
-  undeclaredKeys = lib.subtractLists (lib.attrNames intermediate.config) setting.schemaKeys;
 
   configFile = jsonFormat.generate "ardia-config.json" { settings = declaredSettings; };
   applyState = pkgs.callPackage ./apply_state/package.nix { };
@@ -27,13 +23,13 @@ let
       cliHome = pkgs.linkFarm "ardia-cli-home" [
         {
           name = "current";
-          path = cfg.cli.package;
+          path = pkgs.ardia-cli;
         }
       ];
     in
     pkgs.symlinkJoin {
-      name = "${cfg.package.name}-with-cli";
-      paths = [ cfg.package ];
+      name = "${pkgs.ardia.name}-with-cli";
+      paths = [ pkgs.ardia ];
       nativeBuildInputs = [ pkgs.makeWrapper ];
       postBuild = ''
         wrapProgram "$out/bin/ardia" --set ARDIA_CLI_HOME ${cliHome}
@@ -45,10 +41,6 @@ in
 
   config = lib.mkIf cfg.enable {
     assertions = [
-      {
-        assertion = undeclaredKeys == [ ];
-        message = "Ardia settings missing from settings: ${toString undeclaredKeys}";
-      }
       {
         assertion = isLinux -> !cfg.quitOnActivation;
         message = "programs.ardia.quitOnActivation is not supported on Linux.";
@@ -69,7 +61,7 @@ in
         if isLinux && cfg.cli.enable then
           [ linuxPackageWithCli ]
         else
-          [ cfg.package ] ++ lib.optional cfg.cli.enable cfg.cli.package;
+          [ pkgs.ardia ] ++ lib.optional cfg.cli.enable pkgs.ardia-cli;
 
       activation.ardiaState =
         let

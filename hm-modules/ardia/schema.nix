@@ -1,24 +1,12 @@
-{
-  lib,
-  pkgs,
-  package,
-}:
+{ lib, pkgs }:
 let
   inherit (lib) types;
 
   jsonType = (pkgs.formats.json { }).type;
 
   # Ardiaのsettings.schemaが返す内容と同じファイル
-  rows = lib.importJSON package.settingSchemas;
-  # Ardiaが書き換えを拒否する設定のキー
-  rejectedKeys = [
-    "customSearchUrl"
-    "newTabUrl"
-    "pageEngine"
-    "protectedVideoInWebKit"
-    "websiteEngines"
-  ];
-  configRows = lib.filter (row: row.writable && !lib.elem row.key rejectedKeys) rows;
+  rows = lib.importJSON pkgs.ardia.settingSchemas;
+  configRows = lib.filter (row: row.writable) rows;
 
   toType =
     s:
@@ -99,7 +87,6 @@ in
 {
   inherit removeNulls unset;
 
-  schemaKeys = lib.attrNames schemaOptions;
   schemaOptions = lib.mapAttrs (
     key: description:
     schemaOptions.${key} // lib.optionalAttrs (description != null) { inherit description; }
