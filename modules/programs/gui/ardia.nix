@@ -58,6 +58,7 @@
             tabwrangler.id = "egnjhciaieeiiohknchakcodbpgjnchh";
             hide-google-ai-overviews.id = "neibhohkbmfjninidnaoacabkjonbahn";
             claude.id = "fcoeoabgfenejglbffodgkkbkcdhcgfn";
+            vimium.id = "dbepggeogbaibhgnhhndojpepiihcmeb";
           };
         };
 
