@@ -12,6 +12,8 @@
 
       # Setupのオフセットと値
       settings = [
+        # Wake System from S5 via RTC（0: Disabled・1: Enabled）
+        "Setup(1):0xE=0x00"
         # Primary Display（0: IGFX・1: PEG・2: PCI・3: Auto・4: SG）
         "Setup(1):0xA45=0x01"
       ];
