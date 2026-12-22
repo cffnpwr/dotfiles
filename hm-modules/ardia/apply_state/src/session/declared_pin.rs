@@ -100,6 +100,15 @@ impl DeclaredPin {
         tab.managed_key() == self.id || (tab.pin() == Some(&self.pin) && pinned_url == self.url)
     }
 
+    // Ardiaは画面でピン留めを解除したタブを閉じず、pinKeyを保持した通常のタブとして保存
+    pub fn repin(&self, tab: &mut Tab) {
+        let is_top_app = matches!(tab.pin, Some(TabPin::Tile { .. }));
+        if tab.managed_key() == self.id && !is_top_app {
+            tab.pin = Some(self.pin.clone());
+            tab.pinned_url = Some(self.url.clone());
+        }
+    }
+
     pub fn to_tab(&self, profile_id: &str, window_id: &str, now_ms: u64) -> Tab {
         Tab {
             id: self.id.clone(),

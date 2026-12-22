@@ -10,6 +10,12 @@ impl Session {
     pub fn pin(&mut self, profile_id: &str, pins: &[DeclaredPin], now_ms: u64) {
         let declared_ids: Vec<&str> = pins.iter().map(|pin| pin.id.as_str()).collect();
         self.remove_undeclared_top_apps(profile_id, pins);
+        let tabs = self.tabs.items.iter_mut();
+        for tab in tabs.filter(|tab| tab.profile_id == profile_id) {
+            for pin in pins {
+                pin.repin(tab);
+            }
+        }
 
         let parked_tabs = self
             .parked_pins
