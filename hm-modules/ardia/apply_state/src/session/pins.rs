@@ -4,11 +4,12 @@ use serde_json::Value;
 
 use crate::session::Session;
 use crate::session::declared_pin::{DeclaredPin, MANAGED_TAB_ID_PREFIX, Pinned};
+use crate::session::tab::TabPin;
 
 impl Session {
     pub fn pin(&mut self, profile_id: &str, pins: &[DeclaredPin], now_ms: u64) {
         let declared_ids: Vec<&str> = pins.iter().map(|pin| pin.id.as_str()).collect();
-        self.remove_undeclared_pins(profile_id, &declared_ids);
+        self.remove_undeclared_top_apps(profile_id, pins);
 
         let parked_tabs = self
             .parked_pins
@@ -57,14 +58,10 @@ impl Session {
         }
     }
 
-    fn remove_undeclared_pins(&mut self, profile_id: &str, declared_ids: &[&str]) {
-        let declared_ids: HashSet<&str> = declared_ids.iter().copied().collect();
-        let is_kept =
-            |key: &str| !key.starts_with(MANAGED_TAB_ID_PREFIX) || declared_ids.contains(key);
-
+    fn remove_undeclared_top_apps(&mut self, profile_id: &str, pins: &[DeclaredPin]) {
         let tabs = self.tabs.items.iter();
         let removed_ids: HashSet<String> = tabs
-            .filter(|tab| tab.profile_id == profile_id && !is_kept(tab.managed_key()))
+            .filter(|tab| tab.profile_id == profile_id && is_undeclared_top_app(*tab, pins))
             .map(|tab| tab.id.clone())
             .collect();
         self.tabs.items.retain(|tab| !removed_ids.contains(&tab.id));
@@ -76,9 +73,15 @@ impl Session {
         }
         let parked_pins = self.parked_pins.as_mut();
         if let Some(parked) = parked_pins.and_then(|parked_pins| parked_pins.get_mut(profile_id)) {
-            parked.tabs.retain(|tab| is_kept(tab.managed_key()));
+            parked.tabs.retain(|tab| !is_undeclared_top_app(tab, pins));
         }
     }
+}
+
+fn is_undeclared_top_app(tab: &impl Pinned, pins: &[DeclaredPin]) -> bool {
+    let is_managed = tab.managed_key().starts_with(MANAGED_TAB_ID_PREFIX);
+    let is_top_app = matches!(tab.pin(), Some(TabPin::Tile { .. }));
+    (is_managed || is_top_app) && !pins.iter().any(|pin| pin.is_pinned_in(tab))
 }
 
 // 宣言したピン留めが占める位置の中だけで並べ替え、他のタブの位置は維持

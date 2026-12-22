@@ -52,7 +52,10 @@ let
       topApps = mkOption {
         type = types.listOf types.str;
         default = [ ];
-        description = "URLs of the pages placed in Top Apps.";
+        description = ''
+          URLs of the pages placed in Top Apps.
+          Those not listed here are removed.
+        '';
       };
     };
   };
