@@ -76,8 +76,12 @@
 
       hashAlg = "sha256";
       hashFile = "/var/db/cffnpwr/dotfiles/defaults.${hashAlg}";
+      evaluatedDefaults = config.system.defaults // {
+        # 改名前のオプションの評価で出力されるtraceを防ぐため除外
+        dock = removeAttrs config.system.defaults.dock [ "expose-group-by-app" ];
+      };
       defaultsHash = builtins.hashString hashAlg (
-        builtins.toJSON (builtins.intersectAttrs defaults config.system.defaults)
+        builtins.toJSON (builtins.intersectAttrs defaults evaluatedDefaults)
       );
     in
     {
