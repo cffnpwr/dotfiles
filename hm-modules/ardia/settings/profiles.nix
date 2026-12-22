@@ -52,7 +52,10 @@ let
       topApps = mkOption {
         type = types.listOf types.str;
         default = [ ];
-        description = "URLs of the pages placed in Top Apps.";
+        description = ''
+          URLs of the pages placed in Top Apps.
+          Those not listed here are removed.
+        '';
       };
     };
   };
@@ -96,7 +99,10 @@ in
       example = {
         simple-translate.id = "ibplnjkanclpjokhdolnendpplpjiace";
       };
-      description = "Extensions installed from the Chrome Web Store.";
+      description = ''
+        Extensions installed from the Chrome Web Store.
+        Those not listed here are removed.
+      '';
     };
   };
 

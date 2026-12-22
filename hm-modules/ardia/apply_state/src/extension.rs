@@ -3,7 +3,7 @@ mod tracked_preference;
 
 use std::path::Path;
 
-use log::warn;
+use log::{info, warn};
 use serde_json::{Value, json};
 
 pub use crate::extension::definition::sync_definitions;
@@ -12,8 +12,20 @@ use crate::json::{read_json, write_json};
 
 const EXTERNAL_EXTENSION_DISABLE_REASON: u64 = 8192;
 const DISABLE_REASONS_KEY: &str = "disable_reasons";
+const LOCATION_KEY: &str = "location";
+// Chromiumのmanifest.mojomが定義する導入元の番号
+const INTERNAL_LOCATION: u64 = 1;
+const EXTERNAL_PREF_DOWNLOAD_LOCATION: u64 = 6;
 const EXTENSION_SETTINGS_PATH: &str = "extensions.settings";
+const EXTENSION_SETTINGS_POINTER: &str = "/extensions/settings";
+// Chromiumは値に対応しない認証情報が残っている設定を変更済みとして扱うため、値と同時に削除
+const EXTENSION_AUTHENTICATOR_POINTERS: [&str; 3] = [
+    "/protection/macs/extensions/settings",
+    "/protection/macs/extensions/settings_encrypted_hash",
+    "/ardia_awaiting_safe_storage/extensions.settings",
+];
 const MACS_POINTER: &str = "/protection/macs";
+const EXTERNAL_UNINSTALLS_POINTER: &str = "/extensions/external_uninstalls";
 const SUPER_MAC_POINTER: &str = "/protection/super_mac";
 
 enum Enabling {
@@ -22,10 +34,10 @@ enum Enabling {
     MacNotReproducible,
 }
 
-pub fn enable_extensions<'a>(
+pub fn sync_installed_extensions(
     path: impl AsRef<Path>,
     machine_id: &str,
-    ext_ids: impl IntoIterator<Item = &'a str>,
+    declared_ids: &[String],
 ) -> anyhow::Result<()> {
     let path = path.as_ref();
     if !path.exists() {
@@ -41,7 +53,10 @@ pub fn enable_extensions<'a>(
         return Ok(());
     }
 
-    for ext_id in ext_ids {
+    for ext_id in remove_undeclared_extensions(&mut prefs, declared_ids) {
+        info!("removed extension {ext_id} from {}", path.display());
+    }
+    for ext_id in declared_ids {
         match enable_extension(&mut prefs, machine_id, ext_id)? {
             Enabling::Done | Enabling::NotApplicable => {}
             Enabling::MacNotReproducible => warn!(
@@ -58,6 +73,54 @@ pub fn enable_extensions<'a>(
         *stored_super_mac = Value::String(super_mac);
     }
     write_json(path, &prefs)
+}
+
+// Chromiumは画面で削除された外部拡張機能を再導入しないため、宣言したIDの削除の記録を消去
+pub fn clear_external_uninstalls(
+    path: impl AsRef<Path>,
+    declared_ids: &[String],
+) -> anyhow::Result<()> {
+    let path = path.as_ref();
+    if !path.exists() {
+        return Ok(());
+    }
+    let original: Value = read_json(path)?;
+    let mut prefs = original.clone();
+    if let Some(Value::Array(uninstalled_ids)) = prefs.pointer_mut(EXTERNAL_UNINSTALLS_POINTER) {
+        uninstalled_ids.retain(|id| !matches!(id, Value::String(id) if declared_ids.contains(id)));
+    }
+    if prefs == original {
+        return Ok(());
+    }
+    write_json(path, &prefs)
+}
+
+fn remove_undeclared_extensions(prefs: &mut Value, declared_ids: &[String]) -> Vec<String> {
+    let Some(Value::Object(entries)) = prefs.pointer(EXTENSION_SETTINGS_POINTER) else {
+        return Vec::new();
+    };
+    let removed_ids: Vec<String> = entries
+        .iter()
+        .filter(|(ext_id, entry)| {
+            let location = entry.get(LOCATION_KEY).and_then(Value::as_u64);
+            let is_from_web_store = matches!(
+                location,
+                Some(INTERNAL_LOCATION | EXTERNAL_PREF_DOWNLOAD_LOCATION)
+            );
+            is_from_web_store && !declared_ids.contains(ext_id)
+        })
+        .map(|(ext_id, _)| ext_id.clone())
+        .collect();
+
+    let pointers = [EXTENSION_SETTINGS_POINTER].into_iter();
+    for pointer in pointers.chain(EXTENSION_AUTHENTICATOR_POINTERS) {
+        if let Some(Value::Object(entries)) = prefs.pointer_mut(pointer) {
+            for ext_id in &removed_ids {
+                entries.shift_remove(ext_id);
+            }
+        }
+    }
+    removed_ids
 }
 
 fn enable_extension(prefs: &mut Value, machine_id: &str, ext_id: &str) -> anyhow::Result<Enabling> {
