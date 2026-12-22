@@ -25,6 +25,7 @@ const EXTENSION_AUTHENTICATOR_POINTERS: [&str; 3] = [
     "/ardia_awaiting_safe_storage/extensions.settings",
 ];
 const MACS_POINTER: &str = "/protection/macs";
+const EXTERNAL_UNINSTALLS_POINTER: &str = "/extensions/external_uninstalls";
 const SUPER_MAC_POINTER: &str = "/protection/super_mac";
 
 enum Enabling {
@@ -70,6 +71,26 @@ pub fn sync_installed_extensions(
     let super_mac = compute_super_mac(&prefs, machine_id)?;
     if let Some(stored_super_mac) = prefs.pointer_mut(SUPER_MAC_POINTER) {
         *stored_super_mac = Value::String(super_mac);
+    }
+    write_json(path, &prefs)
+}
+
+// Chromiumは画面で削除された外部拡張機能を再導入しないため、宣言したIDの削除の記録を消去
+pub fn clear_external_uninstalls(
+    path: impl AsRef<Path>,
+    declared_ids: &[String],
+) -> anyhow::Result<()> {
+    let path = path.as_ref();
+    if !path.exists() {
+        return Ok(());
+    }
+    let original: Value = read_json(path)?;
+    let mut prefs = original.clone();
+    if let Some(Value::Array(uninstalled_ids)) = prefs.pointer_mut(EXTERNAL_UNINSTALLS_POINTER) {
+        uninstalled_ids.retain(|id| !matches!(id, Value::String(id) if declared_ids.contains(id)));
+    }
+    if prefs == original {
+        return Ok(());
     }
     write_json(path, &prefs)
 }

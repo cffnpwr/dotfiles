@@ -5,7 +5,7 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use anyhow::{Context as _, ensure};
 use log::warn;
 
-use crate::extension::{sync_definitions, sync_installed_extensions};
+use crate::extension::{clear_external_uninstalls, sync_definitions, sync_installed_extensions};
 use crate::platform;
 use crate::preference::update_preferences;
 use crate::session::update_session;
@@ -79,8 +79,10 @@ fn update_chromium(chromium_dir: &Path, spec: &Spec) -> anyhow::Result<()> {
     profile_dirs.sort();
 
     for profile_dir in profile_dirs {
-        update_preferences(profile_dir.join(PREFERENCES_FILE_NAME), &spec.preferences)?;
+        let preferences_file = profile_dir.join(PREFERENCES_FILE_NAME);
+        update_preferences(&preferences_file, &spec.preferences)?;
         if let Some(machine_id) = &machine_id {
+            clear_external_uninstalls(&preferences_file, &spec.extensions)?;
             sync_installed_extensions(
                 profile_dir.join(SECURE_PREFERENCES_FILE_NAME),
                 machine_id,
