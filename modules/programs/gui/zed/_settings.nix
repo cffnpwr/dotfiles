@@ -151,7 +151,7 @@
     };
   };
   theme = {
-    dark = "Tokyo Night Moon";
+    dark = "Tokyo Night Storm";
     light = "Tokyo Night Light";
     mode = "dark";
   };
