@@ -5,20 +5,18 @@ use std::path::{Path, PathBuf};
 use anyhow::Context as _;
 use serde_json::json;
 
-use crate::spec::DeclaredExtension;
-
 const WEB_STORE_UPDATE_URL: &str = "https://clients2.google.com/service/update2/crx";
 const EXTERNAL_EXTENSIONS_DIR_NAME: &str = "External Extensions";
 const DEFINITION_EXTENSION: &str = "json";
 
 pub fn sync_definitions<'a>(
     chromium_dir: impl AsRef<Path>,
-    extensions: impl IntoIterator<Item = &'a DeclaredExtension>,
+    ext_ids: impl IntoIterator<Item = &'a String>,
 ) -> anyhow::Result<()> {
     let ext_dir = chromium_dir.as_ref().join(EXTERNAL_EXTENSIONS_DIR_NAME);
-    let declared_paths: BTreeSet<PathBuf> = extensions
+    let declared_paths: BTreeSet<PathBuf> = ext_ids
         .into_iter()
-        .map(|ext| ext_dir.join(format!("{}.{DEFINITION_EXTENSION}", ext.id)))
+        .map(|ext_id| ext_dir.join(format!("{ext_id}.{DEFINITION_EXTENSION}")))
         .collect();
     if declared_paths.is_empty() && !ext_dir.exists() {
         return Ok(());

@@ -20,6 +20,8 @@
 
         quitOnActivation = true;
 
+        general.startupAndQuitting.warnBeforeQuitting = true;
+
         profiles = {
           entries.default = {
             name = "Personal";
@@ -35,10 +37,18 @@
             ];
           };
 
-          search.searchSuggestions = true;
+          search.customSiteSearches = [
+            {
+              id = "site-mxxcjs2c-1";
+              name = "Google Translate";
+              keyword = "tr";
+              url = "https://translate.google.co.jp/?hl=ja&sl=auto&tl=ja&text=%s&op=translate";
+            }
+          ];
 
           passwordsAndAutofill = {
             saveAndFillPasswords = false;
+            saveAndFillAddresses = false;
             saveAndFillCards = false;
           };
 
@@ -53,10 +63,27 @@
 
         tabs = {
           layout.autoHideTabs = true;
-          tabsAndTopApps.pinnedTabsReopenAtPinnedUrl = true;
+          tabsAndTopApps = {
+            balancedTopApps = true;
+            autoPictureInPicture = false;
+          };
+          newTabs = {
+            newTabOpens = "commandBar";
+            newTabPosition = "top";
+            newTabButtonPosition = "top";
+          };
         };
 
-        appearance.toolbar.addressBar = "sidebar";
+        appearance = {
+          look.extendWebsiteColor = false;
+          switchingTabs.tabSwitcherOrder = "inOrder";
+          toolbar = {
+            addressBar = "sidebar";
+            commandBarPlacement = "centred";
+          };
+        };
+
+        shortcuts.clicks.peekModifier = "alt";
 
         advanced.browsing.chromiumSettings = {
           doNotTrack = true;

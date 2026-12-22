@@ -56,12 +56,7 @@ fn update_chromium(chromium_dir: &Path, spec: &Spec) -> anyhow::Result<()> {
     if !chromium_dir.exists() {
         return Ok(());
     }
-    let extensions = spec.extensions.iter();
-    let enabled_ext_ids: Vec<&str> = extensions
-        .filter(|ext| ext.is_enabled)
-        .map(|ext| ext.id.as_str())
-        .collect();
-    let machine_id = if enabled_ext_ids.is_empty() {
+    let machine_id = if spec.extensions.is_empty() {
         None
     } else {
         Some(platform::read_machine_id()?)
@@ -89,7 +84,7 @@ fn update_chromium(chromium_dir: &Path, spec: &Spec) -> anyhow::Result<()> {
             enable_extensions(
                 profile_dir.join(SECURE_PREFERENCES_FILE_NAME),
                 machine_id,
-                enabled_ext_ids.iter().copied(),
+                spec.extensions.iter().map(String::as_str),
             )?;
         }
     }

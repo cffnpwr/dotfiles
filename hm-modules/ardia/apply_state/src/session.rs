@@ -1,6 +1,4 @@
-mod closed;
 mod declared_pin;
-mod layout;
 mod parked_pins;
 mod pins;
 mod presence;
@@ -8,7 +6,6 @@ mod profile;
 mod rows;
 mod settings;
 mod tab;
-pub mod theme;
 mod window;
 
 use std::collections::BTreeMap;
@@ -22,16 +19,12 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
 use crate::json::write_json;
-use crate::session::closed::{ClosedTab, ClosedTabList};
 use crate::session::declared_pin::DeclaredPin;
-use crate::session::layout::{SplitView, TabGroup};
 use crate::session::parked_pins::ParkedPins;
-use crate::session::presence::Presence;
 use crate::session::profile::{DEFAULT_PROFILE_ID, Profile};
 use crate::session::rows::Rows;
 use crate::session::settings::SettingsMeta;
 use crate::session::tab::Tab;
-use crate::session::theme::ProfileTheme;
 use crate::session::window::Window;
 use crate::spec::{DeclaredProfile, Spec};
 
@@ -50,44 +43,16 @@ pub struct Session {
     profiles: BTreeMap<String, Profile>,
     #[serde(default)]
     profile_order: Vec<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    orphaned_profile_data: Option<Vec<String>>,
     #[serde(default)]
     settings: Map<String, Value>,
     #[serde(default)]
     settings_meta: SettingsMeta,
     #[serde(default)]
     windows: Rows<Window>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    window_order: Option<Vec<String>>,
-    #[serde(default, skip_serializing_if = "Presence::is_absent")]
-    focused_window_id: Presence<String>,
-    #[serde(default, skip_serializing_if = "Presence::is_absent")]
-    last_profile_id: Presence<String>,
     #[serde(default)]
     tabs: Rows<Tab>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    groups: Option<Rows<TabGroup>>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    splits: Option<Rows<SplitView>>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    closed_tabs: Option<Vec<ClosedTab>>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    closed_windows: Option<Vec<ClosedTabList>>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
     parked_pins: Option<BTreeMap<String, ParkedPins>>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pin_choices: Option<Map<String, Value>>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pin_sync: Option<Map<String, Value>>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    top_apps_merged: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    closed_groups: Option<Vec<ClosedTabList>>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    deleted_groups: Option<Vec<ClosedTabList>>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    cleaned_tabs: Option<Vec<ClosedTab>>,
     #[serde(flatten)]
     rest: Map<String, Value>,
 }
@@ -98,25 +63,11 @@ impl Default for Session {
             version: SUPPORTED_VERSION,
             profiles: BTreeMap::from([(DEFAULT_PROFILE_ID.to_owned(), Profile::default())]),
             profile_order: vec![DEFAULT_PROFILE_ID.to_owned()],
-            orphaned_profile_data: None,
             settings: Map::new(),
             settings_meta: SettingsMeta::default(),
             windows: Rows::default(),
-            window_order: None,
-            focused_window_id: Presence::Absent,
-            last_profile_id: Presence::Absent,
             tabs: Rows::default(),
-            groups: None,
-            splits: None,
-            closed_tabs: None,
-            closed_windows: None,
             parked_pins: None,
-            pin_choices: None,
-            pin_sync: None,
-            top_apps_merged: None,
-            closed_groups: None,
-            deleted_groups: None,
-            cleaned_tabs: None,
             rest: Map::new(),
         }
     }
@@ -159,10 +110,8 @@ impl Session {
         for (profile_id, declared) in &spec.profiles {
             self.apply_profile(profile_id, declared, now_ms);
             let top_apps = declared.top_apps.iter();
-            let pinned_tabs = declared.pinned_tabs.iter();
             let pins: Vec<DeclaredPin> = top_apps
                 .map(|url| DeclaredPin::top_app(profile_id, url))
-                .chain(pinned_tabs.map(|url| DeclaredPin::pinned_tab(profile_id, url)))
                 .collect();
             self.pin(profile_id, &pins, now_ms);
         }
@@ -176,10 +125,7 @@ impl Session {
         let profile = profiles.or_insert_with(|| Profile::new(profile_id, declared.color, now_ms));
         profile.rename(&declared.name);
         profile.set_icon(declared.icon.clone());
-        match &declared.theme {
-            Some(theme) => profile.set_theme(declared.color, ProfileTheme::from(theme)),
-            None => profile.choose_color(declared.color),
-        }
+        profile.choose_color(declared.color);
     }
 }
 
