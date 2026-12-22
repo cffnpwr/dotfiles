@@ -83,9 +83,22 @@ let
       default = null;
       inherit description;
     };
+
+  # 操作に伴って変化するサイドバーの幅とヒントの表示回数を除いた、設定の既定値
+  schemaDefaults = lib.listToAttrs (
+    map (row: lib.nameValuePair row.key row.default) (
+      lib.filter (
+        row:
+        !lib.elem row.key [
+          "sidebarWidth"
+          "copyUrlHintsShown"
+        ]
+      ) rows
+    )
+  );
 in
 {
-  inherit removeNulls unset;
+  inherit removeNulls schemaDefaults unset;
 
   schemaOptions = lib.mapAttrs (
     key: description:

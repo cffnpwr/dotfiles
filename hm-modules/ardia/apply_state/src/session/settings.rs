@@ -1,5 +1,8 @@
+use log::warn;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
+
+use crate::session::Session;
 
 #[derive(Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct SettingsMeta {
@@ -20,5 +23,34 @@ impl SettingsMeta {
             }
             self.inferred.retain(|inferred| inferred != key);
         }
+    }
+
+    // Ardiaと同じ条件で、利用者が選択した設定かを判定
+    fn is_chosen(&self, key: &str) -> bool {
+        self.chosen.iter().any(|chosen| chosen == key)
+            && !self.inferred.iter().any(|inferred| inferred == key)
+    }
+}
+
+impl Session {
+    pub fn warn_undeclared_settings(&self, defaults: &Map<String, Value>) {
+        for (key, default) in defaults {
+            let Some(value) = self.settings.get(key) else {
+                continue;
+            };
+            if self.settings_meta.is_chosen(key) && !is_same(value, default) {
+                warn!(
+                    "setting `{key}` is {value} in Ardia, but it is not declared (default: {default})"
+                );
+            }
+        }
+    }
+}
+
+// serde_jsonは整数と浮動小数点数を等しくないと判定するため数値として比較
+fn is_same(value: &Value, default: &Value) -> bool {
+    match (value, default) {
+        (Value::Number(value), Value::Number(default)) => value.as_f64() == default.as_f64(),
+        _ => value == default,
     }
 }

@@ -22,6 +22,8 @@ struct Arguments {
     #[arg(long)]
     session_settings: PathBuf,
     #[arg(long)]
+    undeclared_setting_defaults: PathBuf,
+    #[arg(long)]
     profiles: PathBuf,
     #[arg(long)]
     preferences: PathBuf,
@@ -38,6 +40,7 @@ fn main() -> anyhow::Result<()> {
     let args = Arguments::parse();
     let spec = Spec::read(&SpecPaths {
         session_settings: &args.session_settings,
+        undeclared_setting_defaults: &args.undeclared_setting_defaults,
         profiles: &args.profiles,
         preferences: &args.preferences,
         extensions: &args.extensions,

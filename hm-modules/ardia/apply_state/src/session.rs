@@ -134,6 +134,7 @@ pub fn update_session(path: impl AsRef<Path>, spec: &Spec, now_ms: u64) -> anyho
     let Some(original) = Session::read(path)? else {
         return Ok(());
     };
+    original.warn_undeclared_settings(&spec.undeclared_setting_defaults);
     let mut session = original.clone();
     session.apply(spec, now_ms);
     if session == original {

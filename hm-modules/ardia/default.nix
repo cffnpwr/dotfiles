@@ -67,8 +67,12 @@ in
         let
           inherit (intermediate) state;
 
-          sessionSettings = jsonFormat.generate "ardia-session-settings.json" (
-            setting.removeNulls state.sessionSettings
+          declaredSessionSettings = setting.removeNulls state.sessionSettings;
+          sessionSettings = jsonFormat.generate "ardia-session-settings.json" declaredSessionSettings;
+          undeclaredSettingDefaults = jsonFormat.generate "ardia-undeclared-setting-defaults.json" (
+            removeAttrs setting.schemaDefaults (
+              lib.attrNames declaredSettings ++ lib.attrNames declaredSessionSettings
+            )
           );
           profiles = jsonFormat.generate "ardia-profiles.json" state.profiles;
           preferences = jsonFormat.generate "ardia-preferences.json" (setting.removeNulls state.preferences);
@@ -78,6 +82,7 @@ in
         lib.hm.dag.entryAfter [ "writeBoundary" ] ''
           ${lib.optionalString isLinux "XDG_DATA_HOME=${lib.escapeShellArg config.xdg.dataHome}"} run ${lib.getExe applyState} \
             --session-settings ${sessionSettings} \
+            --undeclared-setting-defaults ${undeclaredSettingDefaults} \
             --profiles ${profiles} \
             --preferences ${preferences} \
             --extensions ${extensions} \
