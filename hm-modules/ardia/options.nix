@@ -19,9 +19,9 @@
       type = lib.types.bool;
       default = false;
       description = ''
-        Quit Ardia before applying changes. Ardia is not reopened afterwards.
-        Some changes can only be applied while Ardia is closed.
-        When this is off and Ardia is running, those changes are skipped until the next activation.
+        Quit Ardia when its saved state differs from the declared one. Ardia is not reopened afterwards.
+        The saved state can only be changed while Ardia is closed.
+        When this is off and Ardia is running, the changes are skipped until the next activation.
       '';
     };
   };

@@ -1,3 +1,4 @@
+mod file;
 mod presence;
 mod profile;
 mod rows;
@@ -8,16 +9,13 @@ mod top_apps;
 mod window;
 
 use std::collections::BTreeMap;
-use std::fs;
-use std::io::ErrorKind;
-use std::path::Path;
+use std::time::{SystemTime, UNIX_EPOCH};
 
 use anyhow::Context as _;
-use log::warn;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
-use crate::json::write_json;
+pub use crate::session::file::SessionFile;
 use crate::session::profile::{DEFAULT_PROFILE_ID, Profile};
 use crate::session::rows::Rows;
 use crate::session::settings::{SavedSettings, SettingsMeta};
@@ -28,11 +26,6 @@ use crate::session::window::Window;
 use crate::spec::{DeclaredProfile, Spec};
 
 const SUPPORTED_VERSION: u64 = 11;
-
-#[derive(Deserialize)]
-struct VersionedDocument {
-    version: u64,
-}
 
 #[derive(Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -73,42 +66,18 @@ impl Default for Session {
 }
 
 impl Session {
-    fn read(path: &Path) -> anyhow::Result<Option<Self>> {
-        let text = match fs::read_to_string(path) {
-            Ok(text) => text,
-            // Ardiaはファイルが無い場合と同じ内容で初期化するため、既定の内容から作成
-            Err(error) if error.kind() == ErrorKind::NotFound => return Ok(Some(Self::default())),
-            Err(error) => {
-                return Err(error).with_context(|| format!("failed to read `{}`", path.display()));
-            }
-        };
-        let is_supported = serde_json::from_str::<VersionedDocument>(&text)
-            .is_ok_and(|document| document.version == SUPPORTED_VERSION);
-        if !is_supported {
-            warn!(
-                "{} is not version {SUPPORTED_VERSION}, the only supported version; the file is left unchanged",
-                path.display()
-            );
-            return Ok(None);
-        }
-        match serde_json::from_str(&text) {
-            Ok(session) => Ok(Some(session)),
-            Err(error) => {
-                warn!(
-                    "{} has an unexpected structure ({error}); the file is left unchanged",
-                    path.display()
-                );
-                Ok(None)
-            }
-        }
-    }
-
-    fn apply(&mut self, spec: &Spec, now_ms: u64) {
+    fn apply(&mut self, spec: &Spec) -> anyhow::Result<()> {
+        let now_ms = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .context("system clock is set before the UNIX epoch")?
+            .as_millis();
+        let now_ms = u64::try_from(now_ms).context("current time does not fit in 64 bits")?;
         self.apply_settings(&spec.session_settings);
         for (profile_id, declared) in &spec.profiles {
             self.apply_profile(profile_id, declared, now_ms);
             self.apply_top_apps(profile_id, &declared.top_apps);
         }
+        Ok(())
     }
 
     fn apply_profile(&mut self, profile_id: &str, declared: &DeclaredProfile, now_ms: u64) {
@@ -124,18 +93,4 @@ impl Session {
             profile.choose_theme(&ProfileTheme::from(theme));
         }
     }
-}
-
-pub fn update_session(path: impl AsRef<Path>, spec: &Spec, now_ms: u64) -> anyhow::Result<()> {
-    let path = path.as_ref();
-    let Some(original) = Session::read(path)? else {
-        return Ok(());
-    };
-    original.warn_undeclared_settings(&spec.undeclared_setting_defaults)?;
-    let mut session = original.clone();
-    session.apply(spec, now_ms);
-    if session == original {
-        return Ok(());
-    }
-    write_json(path, &session)
 }

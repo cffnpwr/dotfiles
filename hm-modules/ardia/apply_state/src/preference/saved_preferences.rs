@@ -3,7 +3,7 @@ use std::collections::BTreeMap;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
-use crate::spec::preferences::Preferences;
+use crate::spec::Spec;
 
 #[derive(Clone, PartialEq, Serialize, Deserialize)]
 pub struct SavedPreferences {
@@ -13,6 +13,8 @@ pub struct SavedPreferences {
     credentials_enable_service: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     enable_do_not_track: Option<bool>,
+    #[serde(default)]
+    extensions: SavedExtensions,
     #[serde(default)]
     webkit: SavedWebkit,
     #[serde(flatten)]
@@ -25,6 +27,14 @@ struct SavedAutofill {
     credit_card_enabled: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     profile_enabled: Option<bool>,
+    #[serde(flatten)]
+    rest: Map<String, Value>,
+}
+
+#[derive(Clone, Default, PartialEq, Serialize, Deserialize)]
+struct SavedExtensions {
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    external_uninstalls: Vec<String>,
     #[serde(flatten)]
     rest: Map<String, Value>,
 }
@@ -56,7 +66,8 @@ struct SavedFonts {
 }
 
 impl SavedPreferences {
-    pub fn apply(&mut self, declared: &Preferences) {
+    pub fn apply(&mut self, spec: &Spec) {
+        let declared = &spec.preferences;
         self.credentials_enable_service = declared
             .credentials_enable_service
             .or(self.credentials_enable_service);
@@ -76,5 +87,9 @@ impl SavedPreferences {
         let declared_fonts = &declared.webkit.webprefs.fonts;
         fonts.fixed.extend(declared_fonts.fixed.clone());
         fonts.sansserif.extend(declared_fonts.sansserif.clone());
+
+        // Chromiumは画面で削除された外部拡張機能を再導入しないため、宣言したIDの削除の記録を消去
+        let uninstalled_ids = &mut self.extensions.external_uninstalls;
+        uninstalled_ids.retain(|id| !spec.extensions.contains(id));
     }
 }
