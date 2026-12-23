@@ -10,7 +10,30 @@
         settings = {
           onboarding = false;
           theme = {
-            name = "tokyo-night";
+            auto_switch = true;
+            dark_name = "tokyo-night";
+            light_name = "catppuccin-latte";
+            # Tokyo Night Moonの配色定義
+            custom.dark = {
+              accent = "#82aaff";
+              active_row_bg = "#2f334d";
+              blue = "#82aaff";
+              green = "#c3e88d";
+              mauve = "#c099ff";
+              overlay0 = "#636da6";
+              overlay1 = "#737aa2";
+              panel_bg = "#222436";
+              peach = "#ff966c";
+              red = "#ff757f";
+              selection_bg = "#2d3f76";
+              subtext0 = "#828bb8";
+              surface0 = "#2f334d";
+              surface1 = "#444a73";
+              surface_dim = "#222436";
+              teal = "#86e1fc";
+              text = "#c8d3f5";
+              yellow = "#ffc777";
+            };
           };
           terminal = { };
           update = { };
