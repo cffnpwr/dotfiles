@@ -4,7 +4,7 @@ mod pins;
 mod presence;
 mod profile;
 mod rows;
-mod settings;
+pub mod settings;
 mod tab;
 mod window;
 
@@ -23,7 +23,7 @@ use crate::session::declared_pin::DeclaredPin;
 use crate::session::parked_pins::ParkedPins;
 use crate::session::profile::{DEFAULT_PROFILE_ID, Profile};
 use crate::session::rows::Rows;
-use crate::session::settings::SettingsMeta;
+use crate::session::settings::{SavedSettings, SettingsMeta};
 use crate::session::tab::Tab;
 use crate::session::window::Window;
 use crate::spec::{DeclaredProfile, Spec};
@@ -44,7 +44,7 @@ pub struct Session {
     #[serde(default)]
     profile_order: Vec<String>,
     #[serde(default)]
-    settings: Map<String, Value>,
+    settings: SavedSettings,
     #[serde(default)]
     settings_meta: SettingsMeta,
     #[serde(default)]
@@ -63,7 +63,7 @@ impl Default for Session {
             version: SUPPORTED_VERSION,
             profiles: BTreeMap::from([(DEFAULT_PROFILE_ID.to_owned(), Profile::default())]),
             profile_order: vec![DEFAULT_PROFILE_ID.to_owned()],
-            settings: Map::new(),
+            settings: SavedSettings::default(),
             settings_meta: SettingsMeta::default(),
             windows: Rows::default(),
             tabs: Rows::default(),
@@ -105,8 +105,7 @@ impl Session {
     }
 
     fn apply(&mut self, spec: &Spec, now_ms: u64) {
-        self.settings.extend(spec.session_settings.clone());
-        self.settings_meta.choose(spec.session_settings.keys());
+        self.apply_settings(&spec.session_settings);
         for (profile_id, declared) in &spec.profiles {
             self.apply_profile(profile_id, declared, now_ms);
             let top_apps = declared.top_apps.iter();
@@ -134,7 +133,7 @@ pub fn update_session(path: impl AsRef<Path>, spec: &Spec, now_ms: u64) -> anyho
     let Some(original) = Session::read(path)? else {
         return Ok(());
     };
-    original.warn_undeclared_settings(&spec.undeclared_setting_defaults);
+    original.warn_undeclared_settings(&spec.undeclared_setting_defaults)?;
     let mut session = original.clone();
     session.apply(spec, now_ms);
     if session == original {

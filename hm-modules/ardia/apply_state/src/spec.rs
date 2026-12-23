@@ -1,10 +1,15 @@
+pub mod preferences;
+pub mod session_settings;
+
 use std::collections::BTreeMap;
 use std::path::Path;
 
 use serde::{Deserialize, Serialize};
-use serde_json::{Map, Value};
 
 use crate::json::read_json;
+use crate::session::settings::SavedSettings;
+use crate::spec::preferences::Preferences;
+use crate::spec::session_settings::SessionSettings;
 
 pub struct SpecPaths<'a> {
     pub session_settings: &'a Path,
@@ -15,10 +20,10 @@ pub struct SpecPaths<'a> {
 }
 
 pub struct Spec {
-    pub session_settings: Map<String, Value>,
-    pub undeclared_setting_defaults: Map<String, Value>,
+    pub session_settings: SessionSettings,
+    pub undeclared_setting_defaults: SavedSettings,
     pub profiles: BTreeMap<String, DeclaredProfile>,
-    pub preferences: Map<String, Value>,
+    pub preferences: Preferences,
     pub extensions: Vec<String>,
 }
 
