@@ -114,6 +114,7 @@
             tooltipText = "#c8d3f5";
           };
           look = {
+            adaptiveDarkMode = true;
             adaptTextToColor = false;
             extendWebsiteColor = false;
           };
