@@ -9,6 +9,7 @@
     dock = "right";
   };
   auto_install_extensions = {
+    catppuccin = true;
     markdownlint = true;
     tokyo-night = true;
     vscode-icons = true;
@@ -151,9 +152,18 @@
     };
   };
   theme = {
-    dark = "Tokyo Night Storm";
-    light = "Tokyo Night Light";
-    mode = "dark";
+    dark = "Tokyo Night Moon";
+    light = "Catppuccin Latte";
+    mode = "system";
+  };
+  theme_overrides = {
+    "Tokyo Night Moon" = {
+      "terminal.ansi.background" = "#222436";
+      "terminal.background" = "#222436";
+      "terminal.bright_foreground" = "#c8d3f5";
+      "terminal.dim_foreground" = "#828bb8";
+      "terminal.foreground" = "#c8d3f5";
+    };
   };
   ui_font_fallbacks = [
     "Koruri"
