@@ -21,7 +21,7 @@
           font-size = 13;
           keybind = [ "cmd+enter=text:\\x1b[13;9u" ];
           macos-option-as-alt = "left";
-          theme = "light:TokyoNight Day,dark:TokyoNight Storm";
+          theme = "light:Catppuccin Latte,dark:TokyoNight Moon";
           window-height = 64;
           window-width = 192;
         };
