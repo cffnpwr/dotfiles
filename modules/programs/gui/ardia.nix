@@ -26,6 +26,16 @@
           entries.default = {
             name = "Personal";
             color = "neutral";
+            theme = {
+              light = {
+                colors = [ "#dcdcdc" ];
+                intensity = 0;
+              };
+              dark = {
+                colors = [ "#323233" ];
+                translucency = 0;
+              };
+            };
             icon = "symbol:cup.and.saucer.fill";
             topApps = [
               "https://submarin.online/"
@@ -76,7 +86,37 @@
         };
 
         appearance = {
-          look.extendWebsiteColor = false;
+          theme = "tokyonight-moon";
+          themes.tokyonight-moon.dark = {
+            accent = "#82aaff";
+            card = "#24242580";
+            chipText = "#c8d3f599";
+            commandBarSelected = "#555558";
+            formAccent = "#82aaff";
+            formAccentPressed = "#589ed7";
+            icon = "#c8d3f5c6";
+            iconDisabled = "#c8d3f54d";
+            mark = "#c8d3f5";
+            ntpBarSolid = "#323233";
+            onAccent = "#1b1d2b";
+            panel = "#323233";
+            placeholder = "#c8d3f587";
+            popoverFill = "#323233f0";
+            popoverTint = "#323233b8";
+            ringRadioOn = "#c8d3f5";
+            tabSelectedText = "#c8d3f5";
+            textPrimary = "#c8d3f5";
+            textSecondary = "#c8d3f599";
+            textTab = "#c8d3f5c7";
+            textTertiary = "#c8d3f566";
+            toastFill = "#323233e6";
+            tooltipFill = "#323233";
+            tooltipText = "#c8d3f5";
+          };
+          look = {
+            adaptTextToColor = false;
+            extendWebsiteColor = false;
+          };
           switchingTabs.tabSwitcherOrder = "inOrder";
           toolbar = {
             addressBar = "sidebar";
