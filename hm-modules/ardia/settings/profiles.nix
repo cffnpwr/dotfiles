@@ -92,9 +92,10 @@ let
       topApps = mkOption {
         type = types.listOf types.str;
         default = [ ];
+        apply = lib.unique;
         description = ''
           URLs of the pages placed in Top Apps.
-          Those not listed here are removed.
+          When they differ from the ones in Ardia, all Top Apps are recreated in this order.
         '';
       };
     };

@@ -7,7 +7,6 @@ use crate::session::rows::Row;
 #[serde(rename_all = "camelCase")]
 pub struct Window {
     pub id: String,
-    pub profile_id: String,
     pub tab_ids: Vec<String>,
     pub active_tab_ids: Map<String, Value>,
     #[serde(flatten)]

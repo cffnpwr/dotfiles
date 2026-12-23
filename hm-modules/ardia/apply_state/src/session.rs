@@ -1,12 +1,10 @@
-mod declared_pin;
-mod parked_pins;
-mod pins;
 mod presence;
 mod profile;
 mod rows;
 pub mod settings;
 mod tab;
 mod theme;
+mod top_apps;
 mod window;
 
 use std::collections::BTreeMap;
@@ -20,13 +18,12 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
 use crate::json::write_json;
-use crate::session::declared_pin::DeclaredPin;
-use crate::session::parked_pins::ParkedPins;
 use crate::session::profile::{DEFAULT_PROFILE_ID, Profile};
 use crate::session::rows::Rows;
 use crate::session::settings::{SavedSettings, SettingsMeta};
 use crate::session::tab::Tab;
 use crate::session::theme::ProfileTheme;
+use crate::session::top_apps::ParkedPins;
 use crate::session::window::Window;
 use crate::spec::{DeclaredProfile, Spec};
 
@@ -110,11 +107,7 @@ impl Session {
         self.apply_settings(&spec.session_settings);
         for (profile_id, declared) in &spec.profiles {
             self.apply_profile(profile_id, declared, now_ms);
-            let top_apps = declared.top_apps.iter();
-            let pins: Vec<DeclaredPin> = top_apps
-                .map(|url| DeclaredPin::top_app(profile_id, url))
-                .collect();
-            self.pin(profile_id, &pins, now_ms);
+            self.apply_top_apps(profile_id, &declared.top_apps);
         }
     }
 
