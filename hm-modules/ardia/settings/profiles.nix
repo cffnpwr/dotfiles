@@ -27,6 +27,41 @@ let
     };
   };
 
+  themeLookType = types.submodule {
+    options = {
+      colors = mkOption {
+        type = types.addCheck (types.nonEmptyListOf (types.strMatching "#[0-9a-fA-F]{6}")) (
+          colors: lib.length colors <= 3
+        );
+        example = [ "#2f334d" ];
+        description = "One to three colors of the window background, blended into a gradient.";
+      };
+      intensity = mkOption {
+        type = types.numbers.between 0 1;
+        default = 0.6;
+        description = "How strongly the colors cover the blurred content behind the window.";
+      };
+      translucency = mkOption {
+        type = types.numbers.between 0 1;
+        default = 1;
+        description = "How much of the content behind the window shows through. `0` paints the colors opaquely.";
+      };
+    };
+  };
+
+  themeType = types.submodule {
+    options = {
+      light = mkOption {
+        type = themeLookType;
+        description = "Window background in the light appearance.";
+      };
+      dark = mkOption {
+        type = themeLookType;
+        description = "Window background in the dark appearance.";
+      };
+    };
+  };
+
   profileType = types.submodule {
     options = {
       name = mkOption { type = types.str; };
@@ -42,6 +77,11 @@ let
           "green"
           "neutral"
         ];
+      };
+      theme = mkOption {
+        type = types.nullOr themeType;
+        default = null;
+        description = "Window background used instead of the one derived from `color`. `null` leaves the current one unchanged.";
       };
       icon = mkOption {
         type = types.nullOr types.str;

@@ -4,6 +4,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
 use crate::session::presence::Presence;
+use crate::session::theme::ProfileTheme;
 use crate::spec::ProfileColor;
 
 pub const DEFAULT_PROFILE_ID: &str = "default";
@@ -22,11 +23,11 @@ pub struct Profile {
     #[serde(default)]
     pub created_at: u64,
     #[serde(default, skip_serializing_if = "Presence::is_absent")]
-    pub theme: Presence<Value>,
+    pub theme: Presence<ProfileTheme>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub preset_themes: Option<BTreeMap<ProfileColor, Value>>,
+    pub preset_themes: Option<BTreeMap<ProfileColor, ProfileTheme>>,
     #[serde(default, skip_serializing_if = "Presence::is_absent")]
-    pub seen_theme: Presence<Value>,
+    pub seen_theme: Presence<ProfileTheme>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub seen_color: Option<ProfileColor>,
     #[serde(flatten)]
@@ -88,5 +89,14 @@ impl Profile {
         self.theme = Presence::from(theme.clone());
         self.seen_theme = Presence::from(theme);
         self.seen_color = Some(color);
+    }
+
+    // Ardiaの画面で配色を編集した場合と同じく、選択中の色の配色としても保存
+    pub fn choose_theme(&mut self, theme: &ProfileTheme) {
+        if let Some(preset_themes) = &mut self.preset_themes {
+            preset_themes.insert(self.color, theme.clone());
+        }
+        self.theme = Presence::Value(theme.clone());
+        self.seen_theme = Presence::Value(theme.clone());
     }
 }

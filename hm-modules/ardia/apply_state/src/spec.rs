@@ -1,5 +1,6 @@
 pub mod preferences;
 pub mod session_settings;
+pub mod theme;
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -10,6 +11,7 @@ use crate::json::read_json;
 use crate::session::settings::SavedSettings;
 use crate::spec::preferences::Preferences;
 use crate::spec::session_settings::SessionSettings;
+use crate::spec::theme::DeclaredTheme;
 
 pub struct SpecPaths<'a> {
     pub session_settings: &'a Path,
@@ -44,6 +46,7 @@ impl Spec {
 pub struct DeclaredProfile {
     pub name: String,
     pub color: ProfileColor,
+    pub theme: Option<DeclaredTheme>,
     pub icon: Option<String>,
     pub top_apps: Vec<String>,
 }

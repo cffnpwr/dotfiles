@@ -6,6 +6,7 @@ mod profile;
 mod rows;
 pub mod settings;
 mod tab;
+mod theme;
 mod window;
 
 use std::collections::BTreeMap;
@@ -25,6 +26,7 @@ use crate::session::profile::{DEFAULT_PROFILE_ID, Profile};
 use crate::session::rows::Rows;
 use crate::session::settings::{SavedSettings, SettingsMeta};
 use crate::session::tab::Tab;
+use crate::session::theme::ProfileTheme;
 use crate::session::window::Window;
 use crate::spec::{DeclaredProfile, Spec};
 
@@ -125,6 +127,9 @@ impl Session {
         profile.rename(&declared.name);
         profile.set_icon(declared.icon.clone());
         profile.choose_color(declared.color);
+        if let Some(theme) = &declared.theme {
+            profile.choose_theme(&ProfileTheme::from(theme));
+        }
     }
 }
 

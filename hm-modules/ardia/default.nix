@@ -14,7 +14,12 @@ let
   setting = import ./schema.nix { inherit lib pkgs; };
   declaredSettings = setting.removeNulls intermediate.config;
 
-  configFile = jsonFormat.generate "ardia-config.json" { settings = declaredSettings; };
+  configFile = jsonFormat.generate "ardia-config.json" (
+    {
+      settings = declaredSettings;
+    }
+    // lib.optionalAttrs (cfg.appearance.theme != null) { inherit (cfg.appearance) theme; }
+  );
   applyState = pkgs.callPackage ./apply_state/package.nix { };
 
   # Linuxのardiaは小文字の単語で始まる引数を$ARDIA_CLI_HOME/current/bin/ardiaへ委譲
@@ -90,9 +95,17 @@ in
         '';
 
       # ArdiaはXDG_CONFIG_HOMEを参照せず、ホームディレクトリの.config/ardiaを読み込む
-      file.".config/ardia/config.json" = lib.mkIf (declaredSettings != { }) {
-        source = configFile;
-      };
+      file = {
+        ".config/ardia/config.json" = lib.mkIf (declaredSettings != { } || cfg.appearance.theme != null) {
+          source = configFile;
+        };
+      }
+      // lib.mapAttrs' (
+        name: theme:
+        lib.nameValuePair ".config/ardia/themes/${name}.json" {
+          source = jsonFormat.generate "ardia-theme-${name}.json" theme;
+        }
+      ) cfg.appearance.themes;
     };
   };
 }
