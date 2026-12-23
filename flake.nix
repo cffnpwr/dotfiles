@@ -61,6 +61,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    yazi-flavors = {
+      url = "github:yazi-rs/flavors";
+      flake = false;
+    };
+
     # nix-homebrewで使用するhomebrew tap
     homebrew-homebrew-core = {
       url = "github:Homebrew/homebrew-core";

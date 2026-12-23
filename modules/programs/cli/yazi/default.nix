@@ -1,3 +1,4 @@
+{ inputs, ... }:
 {
   flake.modules.homeManager.yazi =
     { lib, pkgs, ... }:
@@ -17,10 +18,12 @@
       programs.yazi = {
         enable = true;
         enableZshIntegration = true;
-        flavors = lib.mapAttrs' toFlavor (import ./_palettes.nix);
+        flavors = lib.mapAttrs' toFlavor (import ./_palettes.nix) // {
+          catppuccin-latte = "${inputs.yazi-flavors}/catppuccin-latte.yazi";
+        };
         theme.flavor = {
-          dark = "tokyonight-storm";
-          light = "tokyonight-day";
+          dark = "tokyonight-moon";
+          light = "catppuccin-latte";
         };
       };
     };
