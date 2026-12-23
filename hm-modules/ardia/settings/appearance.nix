@@ -28,6 +28,7 @@ in
     };
 
     look = setting.schemaOptions {
+      adaptiveDarkMode = "Darken websites that have no dark theme of their own while Ardia is dark.";
       adaptTextToColor = "Switch sidebar text between black and white to suit the window background. When off, the theme's text colors are used.";
       extendWebsiteColor = "Extend the website color into the tab bar.";
     };
