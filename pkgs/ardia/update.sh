@@ -21,14 +21,18 @@ darwin_url="$release_url/Ardia-$version.dmg"
 linux_url="$release_url/Ardia-$version-linux-x64.tar.xz"
 setting_schemas_url="https://raw.githubusercontent.com/$repository/$tag/$setting_schemas_path"
 
+darwin_hash="$(fetch_hash "$darwin_url")"
+linux_hash="$(fetch_hash "$linux_url")"
+setting_schemas_hash="$(fetch_hash "$setting_schemas_url")"
+
 sources="$(jq --null-input \
   --arg version "$version" \
   --arg darwin_url "$darwin_url" \
-  --arg darwin_hash "$(fetch_hash "$darwin_url")" \
+  --arg darwin_hash "$darwin_hash" \
   --arg linux_url "$linux_url" \
-  --arg linux_hash "$(fetch_hash "$linux_url")" \
+  --arg linux_hash "$linux_hash" \
   --arg setting_schemas_url "$setting_schemas_url" \
-  --arg setting_schemas_hash "$(fetch_hash "$setting_schemas_url")" \
+  --arg setting_schemas_hash "$setting_schemas_hash" \
   '{
     version: $version,
     sources: {

@@ -19,12 +19,15 @@ release_url="https://github.com/$repository/releases/download/$tag"
 darwin_url="$release_url/ardia-cli-$version-macos-arm64.tar.gz"
 linux_url="$release_url/ardia-cli-$version-linux-x64.tar.gz"
 
+darwin_hash="$(fetch_hash "$darwin_url")"
+linux_hash="$(fetch_hash "$linux_url")"
+
 sources="$(jq --null-input \
   --arg version "$version" \
   --arg darwin_url "$darwin_url" \
-  --arg darwin_hash "$(fetch_hash "$darwin_url")" \
+  --arg darwin_hash "$darwin_hash" \
   --arg linux_url "$linux_url" \
-  --arg linux_hash "$(fetch_hash "$linux_url")" \
+  --arg linux_hash "$linux_hash" \
   '{
     version: $version,
     sources: {
