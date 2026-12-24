@@ -1,0 +1,9 @@
+{
+  "version": "0.23.0",
+  "sources": {
+    "aarch64-darwin": {
+      "url": "https://github.com/abue-ammar/tinycast/releases/download/v0.23.0/Tinycast-0.23.0.dmg",
+      "hash": "sha256-xWLsiLf3Rd6QDEImcgd2jGbgJmzbbHNX6soIj71sAP0="
+    }
+  }
+}
