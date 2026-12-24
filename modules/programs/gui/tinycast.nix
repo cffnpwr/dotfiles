@@ -9,6 +9,9 @@
     lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
       home.packages = [ pkgs.tinycast ];
 
+      # 更新の確認を無効化
+      targets.darwin.defaults."com.abueammar.tinycast".automaticallyCheckForUpdates = false;
+
       launchd.agents.tinycast = {
         enable = true;
         config = {
