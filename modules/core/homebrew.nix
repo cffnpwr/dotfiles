@@ -32,7 +32,7 @@
           cleanup = "uninstall";
           # masAppsの処理で失敗するため無効化
           autoUpdate = false;
-          upgrade = false;
+          upgrade = true;
         };
         # 仮想環境ではApp StoreにサインインできないためmasAppsのインストールを省略
         extraConfig = ''
