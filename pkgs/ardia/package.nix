@@ -73,7 +73,7 @@ let
 
     sourceRoot = "Ardia.app";
 
-    # ad-hoc署名を維持
+    # 署名を維持
     dontFixup = true;
 
     installPhase = ''
