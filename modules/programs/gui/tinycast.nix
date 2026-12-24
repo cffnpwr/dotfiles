@@ -1,17 +1,21 @@
 {
-  # nixpkgsの更新が止まっているためhomebrewから導入
-  flake.modules.darwin.tinycast = {
-    homebrew.casks = [ "tinycast" ];
-  };
-
   flake.modules.homeManager.tinycast =
-    { lib, pkgs, ... }:
     {
-      launchd.agents.tinycast = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
+    lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
+      home.packages = [ pkgs.tinycast ];
+
+      launchd.agents.tinycast = {
         enable = true;
         config = {
-          Label = "com.tinycast.app";
-          ProgramArguments = [ "/Applications/Tinycast.app/Contents/MacOS/Tinycast" ];
+          Label = "com.abueammar.tinycast";
+          ProgramArguments = [
+            "${config.home.homeDirectory}/${config.targets.darwin.copyApps.directory}/Tinycast.app/Contents/MacOS/Tinycast"
+          ];
           RunAtLoad = true;
           KeepAlive = false;
         };
