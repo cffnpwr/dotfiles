@@ -1,0 +1,10 @@
+{
+  "version": "3.15.0",
+  "tag": "r20261217",
+  "sources": {
+    "aarch64-darwin": {
+      "url": "https://github.com/AChep/keyguard-app/releases/download/r20261217/Keyguard-3.15.0-apple.dmg",
+      "hash": "sha256-Rp30I47ATAdx6xKZD4JJRq5IABCzMOs4f2XjK+jCOpw="
+    }
+  }
+}
