@@ -1,9 +1,4 @@
 {
-  # nixpkgsの更新が止まっているためhomebrewで導入
-  flake.modules.darwin.secretive = {
-    homebrew.casks = [ "secretive" ];
-  };
-
   flake.modules.homeManager.secretive =
     {
       config,
@@ -15,6 +10,8 @@
       socket = "${config.home.homeDirectory}/Library/Containers/com.maxgoedjen.Secretive.SecretAgent/Data/socket.ssh";
     in
     lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
+      home.packages = [ pkgs.secretive ];
+
       home.sessionVariables.SSH_AUTH_SOCK = socket;
 
       # 全ホストに適用するため、openssh/default.nixの"*"より前に挿入
