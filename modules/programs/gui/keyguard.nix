@@ -1,9 +1,4 @@
 {
-  # nixpkgsのkeyguardはLinuxだけを対象とするためHomebrewから導入
-  flake.modules.darwin.keyguard = {
-    homebrew.casks = [ "keyguard" ];
-  };
-
   flake.modules.homeManager.keyguard =
     {
       config,
@@ -12,11 +7,15 @@
       ...
     }:
     lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
+      home.packages = [ pkgs.keyguard-bin ];
+
       launchd.agents.keyguard = {
         enable = true;
         config = {
           Label = "com.artemchep.keyguard";
-          ProgramArguments = [ "/Applications/Keyguard.app/Contents/MacOS/Keyguard" ];
+          ProgramArguments = [
+            "${config.home.homeDirectory}/${config.targets.darwin.copyApps.directory}/Keyguard.app/Contents/MacOS/Keyguard"
+          ];
           RunAtLoad = true;
           KeepAlive = false;
         };
