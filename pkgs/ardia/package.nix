@@ -71,19 +71,15 @@ let
     # APFSのDMGのため7zzで展開
     nativeBuildInputs = [ _7zz ];
 
-    unpackPhase = ''
-      runHook preUnpack
-      7zz x -snld "$src" Ardia.app
-      runHook postUnpack
-    '';
+    sourceRoot = "Ardia.app";
 
     # ad-hoc署名を維持
     dontFixup = true;
 
     installPhase = ''
       runHook preInstall
-      mkdir -p "$out/Applications"
-      mv Ardia.app "$out/Applications/Ardia.app"
+      mkdir -p "$out/Applications/Ardia.app"
+      cp -R . "$out/Applications/Ardia.app"
       runHook postInstall
     '';
   };
