@@ -17,6 +17,13 @@
       defaults = {
         controlcenter.BatteryShowPercentage = true;
 
+        # ウィンドウを最小化するメニュー項目のショートカットをcmd+Mからcmd+opt+ctrl+shift+Mに変更
+        # 「アプリのショートカット」はメニュー項目の名前で対象を指定するため、日本語表示と英語表示の名前を列挙
+        CustomUserPreferences.NSGlobalDomain.NSUserKeyEquivalents = {
+          "しまう" = "@~^$m";
+          Minimize = "@~^$m";
+        };
+
         dock = {
           autohide = true;
           expose-group-apps = true;
