@@ -270,6 +270,37 @@
               }
             ];
           }
+          {
+            description = "Caps Lock: 内蔵キーボードでは左Control";
+            manipulators = [
+              {
+                type = "basic";
+                from = {
+                  key_code = "caps_lock";
+                  modifiers = {
+                    optional = [
+                      "any"
+                    ];
+                  };
+                };
+                to = [
+                  {
+                    key_code = "left_control";
+                  }
+                ];
+                conditions = [
+                  {
+                    type = "device_if";
+                    identifiers = [
+                      {
+                        is_built_in_keyboard = true;
+                      }
+                    ];
+                  }
+                ];
+              }
+            ];
+          }
         ];
       };
     }
