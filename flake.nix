@@ -45,7 +45,7 @@
 
     # nixpkgsの更新を待たずにmiseのリリースを使うため、jdx/miseのflakeから導入
     mise = {
-      url = "github:jdx/mise/v2026.12.14";
+      url = "github:jdx/mise/v2026.12.15";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
