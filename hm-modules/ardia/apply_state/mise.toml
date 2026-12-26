@@ -8,7 +8,7 @@ depends = ["lint:format", "lint:rust"]
 [tasks.format]
 description = "Format Rust code with rustfmt"
 # 一部ルールがnightlyでしか使用できないためformat用にnightlyを導入
-tools = { rust = { version = "nightly-2026-12-13", profile = "minimal", components = [
+tools = { rust = { version = "nightly-2026-12-23", profile = "minimal", components = [
   "rustfmt",
 ] } }
 run = "cargo fmt"

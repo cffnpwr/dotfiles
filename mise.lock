@@ -151,18 +151,18 @@ url_api = "https://api.github.com/repos/rvben/rumdl/releases/assets/912591473"
 provenance = "github-attestations"
 
 [[tools.rust]]
-version = "1.100.0"
+version = "1.100.1"
 backend = "core:rust"
-specifiers = ["1.100.0"]
+specifiers = ["1.100.1"]
 
 [tools.rust.options]
 components = "cargo,clippy,rust-analyzer,rust-src,rustc"
 profile = "minimal"
 
 [[tools.rust]]
-version = "nightly-2026-12-13"
+version = "nightly-2026-12-23"
 backend = "core:rust"
-specifiers = ["nightly-2026-12-13"]
+specifiers = ["nightly-2026-12-23"]
 
 [tools.rust.options]
 components = "rustfmt"
