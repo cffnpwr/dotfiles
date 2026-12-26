@@ -137,6 +137,7 @@
   remove_trailing_whitespace_on_save = true;
   restore_on_startup = "last_session";
   show_whitespaces = "boundary";
+  suggest_extensions = false;
   terminal = {
     font_family = "0xProto Nerd Font Mono";
     font_features = {
@@ -150,6 +151,9 @@
         args = [ "default" ];
       };
     };
+  };
+  title_bar = {
+    show_sign_in = false;
   };
   theme = {
     dark = "Tokyo Night Moon";
