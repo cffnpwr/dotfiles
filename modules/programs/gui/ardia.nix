@@ -6,10 +6,6 @@
       pkgs,
       ...
     }:
-    let
-      lsregister = "/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister";
-      ardiaAppPath = "${config.home.homeDirectory}/${config.targets.darwin.copyApps.directory}/Ardia.app";
-    in
     {
       # TODO: hm-modulesが3つ以上になったらファイルごとのimportをやめて共通化
       imports = [ ../../../hm-modules/ardia ];
@@ -142,13 +138,18 @@
         SUAutomaticallyUpdate = false;
       };
 
-      home.activation.ardiaDefaultBrowser = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin (
-        lib.hm.dag.entryAfter [ "copyApps" ] ''
-          # defaultbrowserはLaunchServicesに登録されたアプリだけを選択できるため、ArdiaをLaunchServicesに登録
-          run ${lsregister} -f ${lib.escapeShellArg ardiaAppPath}
-          # defaultbrowserはバンドルID（com.ardia.browser）の末尾の要素（browser）をアプリの名前として扱う
-          run ${pkgs.defaultbrowser}/bin/defaultbrowser browser
-        ''
-      );
+      home.activation.ardiaDefaultBrowser =
+        let
+          lsregister = "/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister";
+          ardiaAppPath = "${config.home.homeDirectory}/${config.targets.darwin.copyApps.directory}/Ardia.app";
+        in
+        lib.mkIf pkgs.stdenv.hostPlatform.isDarwin (
+          lib.hm.dag.entryAfter [ "copyApps" ] ''
+            # defaultbrowserはLaunchServicesに登録されたアプリだけを選択できるため、ArdiaをLaunchServicesに登録
+            run ${lsregister} -f ${lib.escapeShellArg ardiaAppPath}
+            # defaultbrowserはバンドルID（com.ardia.browser）の末尾の要素（browser）をアプリの名前として扱う
+            run ${pkgs.defaultbrowser}/bin/defaultbrowser browser
+          ''
+        );
     };
 }
