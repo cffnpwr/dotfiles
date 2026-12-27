@@ -1,0 +1,9 @@
+{
+  "version": "3.0.5",
+  "sources": {
+    "aarch64-darwin": {
+      "url": "https://getnotchnook.com/pro-updates/v2/NotchNook-Pro-build2095.dmg",
+      "hash": "sha256-iWT1b6RDYMNNtCWhFmTj7i2Ilb4J01PUGXZr4TJ9knM="
+    }
+  }
+}
