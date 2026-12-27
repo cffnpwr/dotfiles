@@ -1,6 +1,11 @@
 {
   flake.modules.homeManager.notchnook-pro =
-    { lib, pkgs, ... }:
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
     let
       bundleID = "com.getnotchnook.NotchNookPro";
     in
@@ -9,5 +14,16 @@
 
       # 更新の確認を無効化
       targets.darwin.defaults.${bundleID}.SUEnableAutomaticChecks = false;
+
+      launchd.agents.notchnook-pro = {
+        enable = true;
+        config = {
+          ProgramArguments = [
+            "${config.home.homeDirectory}/${config.targets.darwin.copyApps.directory}/NotchNook Pro.app/Contents/MacOS/NotchNook"
+          ];
+          RunAtLoad = true;
+          KeepAlive = false;
+        };
+      };
     };
 }
