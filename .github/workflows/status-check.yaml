@@ -20,7 +20,7 @@ jobs:
       pull-requests: read
       checks: read
       statuses: read
-    uses: cffnpwr/actions/.github/workflows/status-check.yaml@b2dc8a2ff53359f26d541cc1da760dd131ac4fd3 # main
+    uses: cffnpwr/actions/.github/workflows/status-check.yaml@917558e02ab388b524fad8550c4b08eccec2d5b4 # main
     with:
       # NOTE: Nixのworkflowでhosts・buildのjobに設定したtimeoutの合計（130分）より長い時間を指定
       timeout-minutes: 150
