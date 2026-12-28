@@ -121,7 +121,11 @@
           };
         };
 
-        shortcuts.clicks.peekModifier = "alt";
+        shortcuts = {
+          # cmd+Mでのウィンドウの最小化を無効化
+          keyboard.shortcuts."std:performMiniaturize:" = "";
+          clicks.peekModifier = "alt";
+        };
 
         advanced.browsing.chromiumSettings = {
           doNotTrack = true;
