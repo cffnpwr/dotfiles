@@ -3,7 +3,7 @@ let
   userCffnpwr = config.dotfiles.users.cffnpwr;
 in
 {
-  flake.modules.nixos."hosts/cpwr-game" =
+  dotfiles.modules.nixos.hosts.cpwr-game =
     let
       nixosModules = config.dotfiles.modules.nixos;
       hmModules = config.dotfiles.modules.homeManager;

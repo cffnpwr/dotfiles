@@ -1,6 +1,6 @@
 {
   # ファームウェアの設定を起動時にsetup_var.efiで書き込む
-  flake.modules.nixos."hosts/cpwr-game" =
+  dotfiles.modules.nixos.hosts.cpwr-game =
     {
       config,
       lib,

@@ -3,7 +3,7 @@ let
   userCffnpwr = config.dotfiles.users.cffnpwr;
 in
 {
-  flake.modules.darwin."hosts/cpwr-mba5" =
+  dotfiles.modules.darwin.hosts.cpwr-mba5 =
     let
       darwinModules = config.dotfiles.modules.darwin;
       hmModules = config.dotfiles.modules.homeManager;

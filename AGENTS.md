@@ -18,8 +18,9 @@ macOSは[nix-darwin](https://github.com/nix-darwin/nix-darwin)と[home-manager](
 
 ## 編集と反映
 
-- モジュールは`dotfiles.modules.<class>.<category>.<name>`に定義する。`<class>`は`darwin`・`nixos`・`homeManager`、`<category>`はファイルを置くディレクトリの名前（`core`・`users`・`modules/programs/`配下のカテゴリ）とする
+- モジュールは`dotfiles.modules.<class>.<category>.<name>`に定義する。`<class>`は`darwin`・`nixos`・`homeManager`、`<category>`はファイルを置くディレクトリの名前（`core`・`users`・`hosts`・`modules/programs/`配下のカテゴリ）とする
   - `dotfiles.modules.common.<category>.<name>`に定義したモジュールは、`darwin`と`nixos`の両方に定義される
+  - ホストは`dotfiles.modules.<class>.hosts.<hostname>`に定義する。`modules/core/hosts.nix`がホストごとに`nixosConfigurations`・`darwinConfigurations`を生成する
 - ホストは`imports`に書いたモジュールだけを読み込む。モジュールは`config.dotfiles.modules.<class>`から選ぶ
   - カテゴリ全体を読み込む場合は`<category>`、一部だけを読み込む場合は`<category>.<name>`を書く
   - `core`と、ホストで使うユーザーのモジュール（`users.<name>`）は全ホストで読み込む
