@@ -1,5 +1,5 @@
 {
-  flake.modules.homeManager.openssh =
+  dotfiles.modules.homeManager.security.openssh =
     {
       config,
       lib,

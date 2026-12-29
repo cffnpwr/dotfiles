@@ -1,5 +1,5 @@
 {
-  flake.modules.homeManager.atuin =
+  dotfiles.modules.homeManager.cli.atuin =
     { config, ... }:
     {
       programs.atuin = {

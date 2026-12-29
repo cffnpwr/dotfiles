@@ -1,5 +1,5 @@
 {
-  flake.modules.homeManager.gnupg =
+  dotfiles.modules.homeManager.security.gnupg =
     { lib, ... }:
     {
       programs.gpg.enable = true;

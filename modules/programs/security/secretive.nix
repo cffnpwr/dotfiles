@@ -1,5 +1,5 @@
 {
-  flake.modules.homeManager.secretive =
+  dotfiles.modules.homeManager.security.secretive =
     {
       config,
       lib,

@@ -1,5 +1,5 @@
 {
-  flake.modules.homeManager.ardia =
+  dotfiles.modules.homeManager.gui.ardia =
     {
       config,
       lib,

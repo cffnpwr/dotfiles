@@ -1,10 +1,10 @@
 { inputs, ... }:
 {
-  flake.modules = {
+  dotfiles.modules = {
     # miseが導入するコンパイル済みのバイナリをNixOSで実行するために必要
-    nixos.mise.programs.nix-ld.enable = true;
+    nixos.dev.mise.programs.nix-ld.enable = true;
 
-    homeManager.mise =
+    homeManager.dev.mise =
       {
         config,
         lib,

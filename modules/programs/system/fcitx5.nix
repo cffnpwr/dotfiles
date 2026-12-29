@@ -1,5 +1,5 @@
 {
-  flake.modules.nixos.fcitx5 =
+  dotfiles.modules.nixos.system.fcitx5 =
     { pkgs, ... }:
     {
       i18n.inputMethod = {

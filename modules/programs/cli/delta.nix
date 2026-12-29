@@ -1,5 +1,5 @@
 {
-  flake.modules.homeManager.delta = {
+  dotfiles.modules.homeManager.cli.delta = {
     programs.delta = {
       enable = true;
       enableGitIntegration = true;

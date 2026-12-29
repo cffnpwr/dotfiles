@@ -1,5 +1,5 @@
 {
-  flake.modules.homeManager.claude-code =
+  dotfiles.modules.homeManager.dev.claude-code =
     { config, pkgs, ... }:
     {
       programs.claude-code = {

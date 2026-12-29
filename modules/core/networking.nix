@@ -1,15 +1,17 @@
 {
-  dotfiles.modules.common.networking =
-    { hostName, ... }:
-    {
-      networking.hostName = hostName;
-    };
+  dotfiles.modules = {
+    common.core.networking =
+      { hostName, ... }:
+      {
+        networking.hostName = hostName;
+      };
 
-  flake.modules.nixos.systemd-networkd.networking.useNetworkd = true;
+    nixos.core.systemd-networkd.networking.useNetworkd = true;
 
-  flake.modules.darwin.networking =
-    { hostName, ... }:
-    {
-      networking.computerName = hostName;
-    };
+    darwin.core.networking =
+      { hostName, ... }:
+      {
+        networking.computerName = hostName;
+      };
+  };
 }

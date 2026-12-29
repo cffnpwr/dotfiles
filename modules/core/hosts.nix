@@ -8,25 +8,22 @@ let
   prefix = "hosts/";
   isHost = lib.hasPrefix prefix;
 
-  # flake.modules.<class>."hosts/<hostname>"ごとにホスト以外の全モジュールを加えた構成を生成
+  # flake.modules.<class>."hosts/<hostname>"ごとに構成を生成
+  # 読み込むモジュールはホストがimportsで選ぶ
   configurationsOf =
     class: mkSystem:
-    let
-      modules = config.flake.modules.${class};
-      shared = builtins.attrValues (lib.filterAttrs (name: _: !isHost name) modules);
-    in
     lib.mapAttrs' (
       name: host:
       let
         hostName = lib.removePrefix prefix name;
       in
       lib.nameValuePair hostName (mkSystem {
-        modules = shared ++ [
+        modules = [
           host
           { _module.args.hostName = hostName; }
         ];
       })
-    ) (lib.filterAttrs (name: _: isHost name) modules);
+    ) (lib.filterAttrs (name: _: isHost name) config.flake.modules.${class});
 in
 {
   flake.nixosConfigurations = configurationsOf "nixos" inputs.nixpkgs.lib.nixosSystem;

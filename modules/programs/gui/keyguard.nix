@@ -1,5 +1,5 @@
 {
-  flake.modules.homeManager.keyguard =
+  dotfiles.modules.homeManager.gui.keyguard =
     {
       config,
       lib,

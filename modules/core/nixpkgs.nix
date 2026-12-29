@@ -1,6 +1,6 @@
 { inputs, ... }:
 {
-  dotfiles.modules.common.nixpkgs = {
+  dotfiles.modules.common.core.nixpkgs = {
     nixpkgs.config.allowUnfree = true;
     nixpkgs.overlays = [
       # numtideのバイナリキャッシュを使うため、llm-agents.nixのnixpkgsでビルドしたpackagesを使用

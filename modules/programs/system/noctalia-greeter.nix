@@ -3,7 +3,7 @@ let
   userCffnpwr = config.dotfiles.users.cffnpwr;
 in
 {
-  flake.modules.nixos.noctalia-greeter = {
+  dotfiles.modules.nixos.system.noctalia-greeter = {
     services.displayManager.noctalia-greeter = {
       enable = true;
 

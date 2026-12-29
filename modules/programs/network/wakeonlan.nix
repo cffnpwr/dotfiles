@@ -1,5 +1,5 @@
 {
-  flake.modules.homeManager.wakeonlan =
+  dotfiles.modules.homeManager.network.wakeonlan =
     { lib, pkgs, ... }:
     {
       home.packages = lib.filter (lib.meta.availableOn pkgs.stdenv.hostPlatform) [ pkgs.wakeonlan ];

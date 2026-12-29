@@ -1,5 +1,5 @@
 {
-  flake.modules.homeManager.eza =
+  dotfiles.modules.homeManager.cli.eza =
     { pkgs, ... }:
     {
       home.packages = [ pkgs.eza ];

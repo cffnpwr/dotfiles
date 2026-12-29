@@ -1,5 +1,5 @@
 {
-  flake.modules.homeManager.docker =
+  dotfiles.modules.homeManager.container.docker =
     { pkgs, ... }:
     {
       # CLIのみを導入

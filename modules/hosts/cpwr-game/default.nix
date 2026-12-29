@@ -4,10 +4,12 @@ let
 in
 {
   flake.modules.nixos."hosts/cpwr-game" =
+    let
+      nixosModules = config.dotfiles.modules.nixos;
+      hmModules = config.dotfiles.modules.homeManager;
+    in
     { pkgs, ... }:
     {
-      imports = [ inputs.home-manager.nixosModules.home-manager ];
-
       nixpkgs.hostPlatform = "x86_64-linux";
 
       hardware = {
@@ -59,7 +61,33 @@ in
         };
       };
 
-      home-manager.users.${userCffnpwr.username}.imports =
-        builtins.attrValues config.flake.modules.homeManager;
+      imports = [
+        inputs.home-manager.nixosModules.home-manager
+
+        nixosModules.users.cffnpwr
+
+        nixosModules.core
+        nixosModules.desktop
+        nixosModules.dev
+        nixosModules.security
+        nixosModules.shell
+        nixosModules.system
+
+        {
+          home-manager.users.${userCffnpwr.username}.imports = [
+            hmModules.core
+
+            hmModules.cli
+            hmModules.container
+            hmModules.desktop
+            hmModules.dev
+            hmModules.fonts
+            hmModules.gui
+            hmModules.network
+            hmModules.security
+            hmModules.shell
+          ];
+        }
+      ];
     };
 }

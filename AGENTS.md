@@ -18,6 +18,12 @@ macOSは[nix-darwin](https://github.com/nix-darwin/nix-darwin)と[home-manager](
 
 ## 編集と反映
 
+- モジュールは`dotfiles.modules.<class>.<category>.<name>`に定義する。`<class>`は`darwin`・`nixos`・`homeManager`、`<category>`はファイルを置くディレクトリの名前（`core`・`users`・`modules/programs/`配下のカテゴリ）とする
+  - `dotfiles.modules.common.<category>.<name>`に定義したモジュールは、`darwin`と`nixos`の両方に定義される
+- ホストは`imports`に書いたモジュールだけを読み込む。モジュールは`config.dotfiles.modules.<class>`から選ぶ
+  - カテゴリ全体を読み込む場合は`<category>`、一部だけを読み込む場合は`<category>.<name>`を書く
+  - `core`と、ホストで使うユーザーのモジュール（`users.<name>`）は全ホストで読み込む
+  - カテゴリの一部だけを読み込んでいるホストで新しいモジュールを使う場合は、そのホストの`imports`に追加する
 - flakeはGitで追跡しているファイルだけを読み込む。新しく作成したファイルは評価・適用の前に`git add`する
 - 評価・ビルドの確認は、macOSでは`darwin-rebuild build --flake .#<hostname>`、NixOSでは`nixos-rebuild build --flake .#<hostname>`で行なう
 - 適用（`darwin-rebuild switch`・`nixos-rebuild switch`）はHomebrewのパッケージの導入・削除などシステムを変更するため、ユーザーの許可を得てから行なう

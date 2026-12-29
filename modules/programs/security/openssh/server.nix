@@ -3,7 +3,7 @@ let
   userCffnpwr = config.dotfiles.users.cffnpwr;
 in
 {
-  flake.modules.nixos.openssh-server = {
+  dotfiles.modules.nixos.security.openssh-server = {
     services.openssh = {
       enable = true;
       settings = {

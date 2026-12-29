@@ -1,5 +1,5 @@
 {
-  flake.modules.homeManager.herdr =
+  dotfiles.modules.homeManager.cli.herdr =
     { lib, pkgs, ... }:
     let
       serviceName = "dev.herdr";

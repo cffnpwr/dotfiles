@@ -17,26 +17,26 @@ in
     github.username = "cffnpwr";
   };
 
-  dotfiles.modules.common.cffnpwr =
-    { pkgs, ... }:
-    {
-      users.users.${userConfig.username} = {
-        description = userConfig.username;
-        name = userConfig.username;
-        home =
-          if pkgs.stdenv.hostPlatform.isDarwin then
-            "/Users/${userConfig.username}"
-          else
-            "/home/${userConfig.username}";
+  dotfiles.modules = {
+    common.users.cffnpwr =
+      { pkgs, ... }:
+      {
+        users.users.${userConfig.username} = {
+          description = userConfig.username;
+          name = userConfig.username;
+          home =
+            if pkgs.stdenv.hostPlatform.isDarwin then
+              "/Users/${userConfig.username}"
+            else
+              "/home/${userConfig.username}";
+        };
       };
-    };
 
-  flake.modules = {
-    darwin.cffnpwr = {
+    darwin.users.cffnpwr = {
       system.primaryUser = userConfig.username;
     };
 
-    nixos.cffnpwr = {
+    nixos.users.cffnpwr = {
       users.users.${userConfig.username} = {
         isNormalUser = true;
         extraGroups = [ "wheel" ];

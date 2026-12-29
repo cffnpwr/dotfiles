@@ -1,5 +1,5 @@
 {
-  flake.modules.nixos.pipewire = {
+  dotfiles.modules.nixos.system.pipewire = {
     security.rtkit.enable = true;
 
     services.pipewire = {

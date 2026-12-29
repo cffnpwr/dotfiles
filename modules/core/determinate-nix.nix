@@ -4,8 +4,8 @@ let
   inherit (import ../../flake.nix) nixConfig;
 in
 {
-  flake.modules = {
-    darwin.determinate-nix =
+  dotfiles.modules = {
+    darwin.core.determinate-nix =
       {
         config,
         lib,
@@ -100,7 +100,7 @@ in
             '';
       };
 
-    nixos.determinate-nix = {
+    nixos.core.determinate-nix = {
       imports = [ inputs.determinate.nixosModules.default ];
 
       nix.settings = {

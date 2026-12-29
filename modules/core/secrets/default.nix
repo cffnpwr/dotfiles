@@ -1,7 +1,7 @@
 { inputs, ... }:
 {
-  flake.modules = {
-    darwin.secrets =
+  dotfiles.modules = {
+    darwin.core.secrets =
       {
         config,
         lib,
@@ -28,7 +28,7 @@
         '';
       };
 
-    homeManager.secrets =
+    homeManager.core.secrets =
       {
         config,
         lib,

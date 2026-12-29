@@ -3,8 +3,8 @@ let
   userCffnpwr = config.dotfiles.users.cffnpwr;
 in
 {
-  flake.modules = {
-    darwin.zsh =
+  dotfiles.modules = {
+    darwin.shell.zsh =
       { config, pkgs, ... }:
       {
         programs.zsh = {
@@ -18,7 +18,7 @@ in
         users.users.${config.system.primaryUser}.shell = pkgs.zsh;
       };
 
-    nixos.zsh =
+    nixos.shell.zsh =
       { pkgs, ... }:
       {
         programs.zsh = {
@@ -30,7 +30,7 @@ in
         users.users.${userCffnpwr.username}.shell = pkgs.zsh;
       };
 
-    homeManager.zsh =
+    homeManager.shell.zsh =
       {
         config,
         lib,
