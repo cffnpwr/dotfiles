@@ -11,15 +11,33 @@
     services = {
       upower.enable = true;
       power-profiles-daemon.enable = true;
+
+      # クリップボードと通知の履歴を暗号化する鍵の保存先
+      gnome.gnome-keyring.enable = true;
     };
   };
 
   flake.modules.homeManager.noctalia =
     { lib, pkgs, ... }:
     let
-      whenLocked = command: {
-        _props.allow-when-locked = true;
-        spawn-sh = command;
+      inherit (lib.generators) mkLuaInline;
+
+      msg = command: mkLuaInline ''hl.dsp.exec_cmd("noctalia msg ${command}")'';
+      bind = key: command: {
+        _args = [
+          key
+          (msg command)
+        ];
+      };
+      bindVolume = key: command: {
+        _args = [
+          key
+          (msg command)
+          {
+            locked = true;
+            repeating = true;
+          }
+        ];
       };
     in
     {
@@ -34,33 +52,45 @@
           settings.shell.launch_apps_as_systemd_services = true;
         };
 
-        wayland.windowManager.niri.settings = {
-          binds = {
-            "Mod+D" = {
-              _props.hotkey-overlay-title = "Run an Application: Noctalia";
-              spawn-sh = "noctalia msg panel-toggle launcher";
-            };
-            "Mod+S".spawn-sh = "noctalia msg panel-toggle control-center";
-            "Super+Alt+L" = {
-              _props.hotkey-overlay-title = "Lock the Screen: Noctalia";
-              spawn-sh = "noctalia msg session lock";
+        wayland.windowManager.hyprland = {
+          settings = {
+            bind = [
+              (bind "SUPER + Space" "panel-toggle launcher")
+              (bind "SUPER + S" "panel-toggle control-center")
+              (bind "SUPER + ALT + L" "session lock")
+
+              (bindVolume "XF86AudioRaiseVolume" "volume-up")
+              (bindVolume "XF86AudioLowerVolume" "volume-down")
+              {
+                _args = [
+                  "XF86AudioMute"
+                  (msg "volume-mute")
+                  { locked = true; }
+                ];
+              }
+            ];
+
+            window_rule = {
+              match.class = "dev.noctalia.Noctalia";
+              float = true;
+              size = "monitor_w*0.5625 monitor_h*0.85";
             };
 
-            XF86AudioRaiseVolume = whenLocked "noctalia msg volume-up";
-            XF86AudioLowerVolume = whenLocked "noctalia msg volume-down";
-            XF86AudioMute = whenLocked "noctalia msg volume-mute";
+            # Noctaliaのアニメーションとの重複を防ぐ
+            layer_rule = {
+              name = "noctalia-no-anim";
+              match.namespace = "^noctalia-(bar-.+|notification|dock|panel|attached-panel|osd|window-switcher)$";
+              no_anim = true;
+            };
           };
 
-          # Noctaliaの通知のアクションとウィンドウのアクティブ化に必要
-          debug.honor-xdg-activation-with-invalid-serial = { };
-
-          _children = [
+          submaps.service.settings.bind = [
+            (bindVolume "Up" "volume-up")
+            (bindVolume "Down" "volume-down")
             {
-              window-rule._children = [
-                { match._props.app-id = "dev.noctalia.Noctalia"; }
-                { open-floating = true; }
-                { default-column-width.fixed = 1080; }
-                { default-window-height.fixed = 920; }
+              _args = [
+                "SHIFT + Down"
+                (mkLuaInline ''function() hl.dispatch(hl.dsp.submap("reset")) hl.dispatch(hl.dsp.exec_cmd("noctalia msg volume-set 0")) end'')
               ];
             }
           ];
