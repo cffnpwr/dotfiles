@@ -4,29 +4,17 @@ let
 in
 {
   dotfiles.modules = {
-    darwin.shell.zsh =
-      { config, pkgs, ... }:
-      {
-        programs.zsh = {
-          enable = true;
-          # 補完とプロンプトはhome-managerで初期化するため無効化
-          enableCompletion = false;
-          enableBashCompletion = false;
-          promptInit = "";
-        };
-        environment.shells = [ pkgs.zsh ];
-        users.users.${config.system.primaryUser}.shell = pkgs.zsh;
-      };
-
-    nixos.shell.zsh =
+    common.shell.zsh =
       { pkgs, ... }:
       {
         programs.zsh = {
           enable = true;
           # 補完の初期化とプロンプトの設定はhome-managerで行なうため無効化
           enableGlobalCompInit = false;
+          enableBashCompletion = false;
           promptInit = "";
         };
+        environment.shells = [ pkgs.zsh ];
         users.users.${userCffnpwr.username}.shell = pkgs.zsh;
       };
 
