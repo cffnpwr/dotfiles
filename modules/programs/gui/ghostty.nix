@@ -1,5 +1,5 @@
 {
-  flake.modules.homeManager.ghostty =
+  dotfiles.modules.homeManager.gui.ghostty =
     { config, pkgs, ... }:
     {
       programs.ghostty = {

@@ -1,5 +1,5 @@
 {
-  flake.modules.darwin.pam = {
+  dotfiles.modules.darwin.core.pam = {
     security.pam.services.sudo_local.touchIdAuth = true;
   };
 }

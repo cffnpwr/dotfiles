@@ -1,21 +1,25 @@
 {
-  flake.modules.darwin.homeManager = { ... }: {
-    home-manager = {
-      useGlobalPkgs = true;
-      useUserPackages = true;
+  dotfiles.modules = {
+    common.core.homeManager = {
+      home-manager = {
+        useGlobalPkgs = true;
+        useUserPackages = true;
 
-      backupFileExtension = "backup-before-hm";
+        backupFileExtension = "backup-before-hm";
+      };
     };
-  };
 
-  flake.modules.homeManager.core = { ... }: {
-    programs.home-manager.enable = true;
+    homeManager.core.homeManager =
+      { lib, pkgs, ... }:
+      {
+        programs.home-manager.enable = true;
 
-    fonts.fontconfig.enable = true;
+        fonts.fontconfig.enable = true;
 
-    targets.darwin = {
-      copyApps.enable = true;
-      linkApps.enable = false;
-    };
+        targets.darwin = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
+          copyApps.enable = true;
+          linkApps.enable = false;
+        };
+      };
   };
 }

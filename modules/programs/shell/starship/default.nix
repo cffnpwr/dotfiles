@@ -1,5 +1,5 @@
 {
-  flake.modules.homeManager.starship = {
+  dotfiles.modules.homeManager.shell.starship = {
     programs.starship = {
       enable = true;
       enableZshIntegration = true;

@@ -1,26 +1,50 @@
 { inputs, config, ... }:
+let
+  userCffnpwr = config.dotfiles.users.cffnpwr;
+in
 {
-  flake.darwinConfigurations.cpwr-mba5 =
+  dotfiles.modules.darwin.hosts.cpwr-mba5 =
     let
-      module = builtins.attrValues config.flake.modules.darwin;
+      darwinModules = config.dotfiles.modules.darwin;
+      hmModules = config.dotfiles.modules.homeManager;
     in
-    inputs.nix-darwin.lib.darwinSystem {
-      modules =
-        let
-          userCffnpwr = config.dotfiles.users.cffnpwr;
-        in
-        module
-        ++ [
-          inputs.home-manager.darwinModules.home-manager
-          {
-            nixpkgs.hostPlatform = "aarch64-darwin";
+    {
+      nixpkgs.hostPlatform = "aarch64-darwin";
 
-            users.knownUsers = [ userCffnpwr.username ];
-            users.users.${userCffnpwr.username}.uid = 501;
+      users = {
+        knownUsers = [ userCffnpwr.username ];
+        users.${userCffnpwr.username}.uid = 501;
+      };
 
-            home-manager.users.${userCffnpwr.username}.imports =
-              builtins.attrValues config.flake.modules.homeManager;
-          }
-        ];
+      imports = [
+        inputs.home-manager.darwinModules.home-manager
+
+        darwinModules.users.cffnpwr
+
+        darwinModules.core
+        darwinModules.cli
+        darwinModules.fonts
+        darwinModules.gui
+        darwinModules.network
+        darwinModules.shell
+        darwinModules.system
+
+        {
+          home-manager.users.${userCffnpwr.username}.imports = [
+            hmModules.core
+
+            hmModules.cli
+            hmModules.container
+            hmModules.desktop
+            hmModules.dev
+            hmModules.fonts
+            hmModules.gui
+            hmModules.network
+            hmModules.security
+            hmModules.shell
+          ];
+        }
+      ];
+
     };
 }

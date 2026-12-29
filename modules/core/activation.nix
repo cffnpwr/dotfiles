@@ -3,7 +3,7 @@
   # nix-darwinは決まった名前のactivationScriptsだけを実行し、postActivationへの追記の順序はmkBefore・mkAfterとモジュールの読み込み順で決まるため、
   # 名前と依存関係を持つエントリーとして宣言してpostActivationに追記
   # 順序はNixOSの`system.activationScripts`と同じく`lib.stringAfter`で指定
-  flake.modules.darwin.activation =
+  dotfiles.modules.darwin.core.activation =
     { config, lib, ... }:
     let
       cfg = config.dotfiles.system.activationScript;

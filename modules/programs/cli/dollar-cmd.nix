@@ -1,5 +1,5 @@
 {
-  flake.modules.darwin.dollar-cmd = {
+  dotfiles.modules.darwin.cli.dollar-cmd = {
     homebrew = {
       taps = [
         {

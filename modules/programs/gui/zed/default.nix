@@ -1,5 +1,5 @@
 {
-  flake.modules.homeManager.zed =
+  dotfiles.modules.homeManager.gui.zed =
     {
       config,
       lib,

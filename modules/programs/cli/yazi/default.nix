@@ -1,6 +1,6 @@
 { inputs, ... }:
 {
-  flake.modules.homeManager.yazi =
+  dotfiles.modules.homeManager.cli.yazi =
     { lib, pkgs, ... }:
     let
       tomlFormat = pkgs.formats.toml { };

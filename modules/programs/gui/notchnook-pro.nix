@@ -1,5 +1,5 @@
 {
-  flake.modules.homeManager.notchnook-pro =
+  dotfiles.modules.homeManager.gui.notchnook-pro =
     {
       config,
       lib,

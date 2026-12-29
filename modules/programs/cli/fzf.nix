@@ -1,5 +1,5 @@
 {
-  flake.modules.homeManager.fzf = {
+  dotfiles.modules.homeManager.cli.fzf = {
     programs.fzf = {
       enable = true;
       enableZshIntegration = true;

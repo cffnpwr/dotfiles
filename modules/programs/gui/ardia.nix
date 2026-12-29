@@ -1,5 +1,5 @@
 {
-  flake.modules.homeManager.ardia =
+  dotfiles.modules.homeManager.gui.ardia =
     {
       config,
       lib,
@@ -14,7 +14,7 @@
         enable = true;
         cli.enable = true;
 
-        quitOnActivation = true;
+        quitOnActivation = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin true;
 
         general.startupAndQuitting.warnBeforeQuitting = true;
 
@@ -58,7 +58,7 @@
             saveAndFillCards = false;
           };
 
-          extensions = {
+          extensions = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
             keyguard.id = "pbgoonibllaljhcpadklliddccmhdehh";
             web-clipper-obsidian.id = "cnjifjpddelmedmihgijeibhnjfabmlf";
             tabwrangler.id = "egnjhciaieeiiohknchakcodbpgjnchh";

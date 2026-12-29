@@ -1,5 +1,5 @@
 {
-  flake.modules.homeManager.opencode =
+  dotfiles.modules.homeManager.dev.opencode =
     { pkgs, ... }:
     {
       programs.opencode = {

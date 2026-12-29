@@ -1,5 +1,5 @@
 {
-  flake.modules.homeManager.gh =
+  dotfiles.modules.homeManager.cli.gh =
     { lib, pkgs, ... }:
     {
       home.packages = lib.filter (lib.meta.availableOn pkgs.stdenv.hostPlatform) [ pkgs.gh ];

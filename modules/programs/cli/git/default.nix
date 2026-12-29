@@ -3,7 +3,7 @@ let
   users = config.dotfiles.users;
 in
 {
-  flake.modules.homeManager.git =
+  dotfiles.modules.homeManager.cli.git =
     {
       config,
       lib,

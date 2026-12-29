@@ -1,5 +1,5 @@
 {
-  flake.modules.homeManager.tinycast =
+  dotfiles.modules.homeManager.gui.tinycast =
     {
       config,
       lib,
