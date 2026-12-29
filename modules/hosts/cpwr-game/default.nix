@@ -68,24 +68,30 @@ in
 
         nixosModules.core
         nixosModules.desktop
-        nixosModules.dev
         nixosModules.security
         nixosModules.shell
         nixosModules.system
+
+        nixosModules.dev.mise
 
         {
           home-manager.users.${userCffnpwr.username}.imports = [
             hmModules.core
 
             hmModules.cli
-            hmModules.container
             hmModules.desktop
-            hmModules.dev
             hmModules.fonts
-            hmModules.gui
             hmModules.network
             hmModules.security
             hmModules.shell
+
+            hmModules.dev.mise
+
+            hmModules.gui.ardia
+            hmModules.gui.discord
+            hmModules.gui.ghostty
+            hmModules.gui.spotifast
+            hmModules.gui.zed
           ];
         }
       ];
