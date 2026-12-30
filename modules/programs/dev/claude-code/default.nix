@@ -1,10 +1,27 @@
 {
   dotfiles.modules.homeManager.dev.claude-code =
-    { config, pkgs, ... }:
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
+    let
+      settingsPath = "${config.programs.claude-code.configDir}/settings.json";
+      # Claude Codeが書き込んだ値をactivationの後も保持するトップレベルのキー
+      # model: /modelが保存する既定のモデル
+      # modelSettings: /effortが保存するモデルごとのeffort
+      preservedSettingsKeys = [
+        "model"
+        "modelSettings"
+      ];
+    in
     {
       programs.claude-code = {
         enable = true;
         package = pkgs.llm-agents.claude-code;
+        # /model・/effortがsettings.jsonへ保存するため、書き込み可能なファイルにする
+        mutableSettings = true;
         settings = {
           "$schema" = "https://json.schemastore.org/claude-code-settings.json";
           agentPushNotifEnabled = true;
@@ -130,6 +147,26 @@
         context = ./CLAUDE.md;
         outputStyles.japanese-prose = ./output-styles/japanese-prose.md;
       };
+
+      # preservedSettingsKeys以外のキーをsettings.jsonから削除する
+      # 宣言した値は、この後にclaudeCodeSettingsがマージする
+      home.activation.claudeCodePruneSettings =
+        lib.hm.dag.entryBetween [ "claudeCodeSettings" ] [ "linkGeneration" ]
+          ''
+            settings_path=${lib.escapeShellArg settingsPath}
+            if [[ -f "$settings_path" && ! -L "$settings_path" ]]; then
+              if [[ -v DRY_RUN ]]; then
+                echo "Would prune undeclared keys from $settings_path"
+              else
+                pruned_path="$(${lib.getExe' pkgs.coreutils "mktemp"} "$settings_path.pruned.XXXXXX")"
+                ${lib.getExe pkgs.jq} --argjson keep ${lib.escapeShellArg (builtins.toJSON preservedSettingsKeys)} \
+                  'with_entries(select(.key as $key | $keep | index($key) != null))' \
+                  "$settings_path" > "$pruned_path"
+                ${lib.getExe' pkgs.coreutils "chmod"} 600 "$pruned_path"
+                ${lib.getExe' pkgs.coreutils "mv"} -f "$pruned_path" "$settings_path"
+              fi
+            fi
+          '';
 
       home.file = {
         "${config.programs.claude-code.configDir}/keybindings.json".text = builtins.toJSON {
