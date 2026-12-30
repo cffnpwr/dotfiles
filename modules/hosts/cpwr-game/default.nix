@@ -74,6 +74,8 @@ in
 
         nixosModules.dev.mise
 
+        nixosModules.gui.steam
+
         {
           home-manager.users.${userCffnpwr.username}.imports = [
             hmModules.core
