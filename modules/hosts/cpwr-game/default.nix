@@ -87,6 +87,7 @@ in
             hmModules.security
             hmModules.shell
 
+            hmModules.dev.claude-code
             hmModules.dev.mise
 
             hmModules.gui.ardia
