@@ -31,7 +31,16 @@
             pr = "";
           };
           autoMemoryEnabled = false;
-          disableClaudeAiConnectors = true;
+          # claude.aiのコネクタで不要なものを読み込まない
+          # serverUrlの指定が1件でもあると組み込みのclaude-code-remoteが読み込まれない（原因不明）
+          deniedMcpServers = [
+            # Gmail
+            { serverUrl = "https://gmailmcp.googleapis.com/mcp/v1"; }
+            # Google Calendar
+            { serverUrl = "https://calendarmcp.googleapis.com/mcp/v1"; }
+            # Google Drive
+            { serverUrl = "https://drivemcp.googleapis.com/mcp/v1"; }
+          ];
           remoteControlAtStartup = false;
           spinnerTipsEnabled = false;
           switchModelsOnFlag = false;
