@@ -32,6 +32,7 @@
   nss,
   pango,
   systemdLibs,
+  vulkan-loader,
   wayland,
   xdg-utils,
 }:
@@ -64,6 +65,7 @@ let
     nss
     pango
     systemdLibs
+    vulkan-loader
     wayland
   ];
 
