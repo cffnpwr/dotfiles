@@ -9,11 +9,16 @@
         mutableSettings = true;
         settings = {
           "$schema" = "https://json.schemastore.org/claude-code-settings.json";
+          agentPushNotifEnabled = true;
           alwaysThinkingEnabled = true;
           autoMemoryEnabled = false;
           includeCoAuthoredBy = false;
           disableClaudeAiConnectors = true;
+          remoteControlAtStartup = false;
           spinnerTipsEnabled = false;
+          switchModelsOnFlag = false;
+          theme = "auto";
+          tui = "fullscreen";
           useAutoModeDuringPlan = true;
           env = {
             CLAUDE_CODE_AUTO_CONNECT_IDE = "false";
