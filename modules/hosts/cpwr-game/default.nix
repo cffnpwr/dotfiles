@@ -94,6 +94,7 @@ in
             hmModules.gui.discord
             hmModules.gui.ghostty
             hmModules.gui.spotifast
+            hmModules.gui.steam
             hmModules.gui.zed
           ];
         }
