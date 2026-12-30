@@ -5,8 +5,6 @@
       programs.claude-code = {
         enable = true;
         package = pkgs.llm-agents.claude-code;
-        # アプリがsettings.jsonを書き換えるため、宣言したキーだけを上書き
-        mutableSettings = true;
         settings = {
           "$schema" = "https://json.schemastore.org/claude-code-settings.json";
           agentPushNotifEnabled = true;
