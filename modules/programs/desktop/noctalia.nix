@@ -71,11 +71,13 @@
                 }
               ];
 
-              window_rule = {
-                match.class = "dev.noctalia.Noctalia";
-                float = true;
-                size = "monitor_w*0.5625 monitor_h*0.85";
-              };
+              window_rule = [
+                {
+                  match.class = "dev.noctalia.Noctalia";
+                  float = true;
+                  size = "monitor_w*0.5625 monitor_h*0.85";
+                }
+              ];
 
               # Noctaliaのアニメーションとの重複を防ぐ
               layer_rule = {
