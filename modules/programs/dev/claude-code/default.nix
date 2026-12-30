@@ -12,6 +12,7 @@
           alwaysThinkingEnabled = true;
           autoMemoryEnabled = false;
           includeCoAuthoredBy = false;
+          disableClaudeAiConnectors = true;
           spinnerTipsEnabled = false;
           useAutoModeDuringPlan = true;
           env = {
