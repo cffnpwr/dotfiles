@@ -11,8 +11,11 @@
           "$schema" = "https://json.schemastore.org/claude-code-settings.json";
           agentPushNotifEnabled = true;
           alwaysThinkingEnabled = true;
+          attribution = {
+            commit = "";
+            pr = "";
+          };
           autoMemoryEnabled = false;
-          includeCoAuthoredBy = false;
           disableClaudeAiConnectors = true;
           remoteControlAtStartup = false;
           spinnerTipsEnabled = false;
