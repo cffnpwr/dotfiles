@@ -22,6 +22,7 @@ tflint = "0.66.0"
 "aqua:sharkdp/fd" = "10.5.2"
 "aqua:suzuki-shunsuke/tfcmt" = "4.14.21"
 go = "1.27.5"
+sops = "3.13.3"
 age-plugin-yubikey = { version = "v0.6.0", os = ["macos"] }
 "github:remko/age-plugin-se" = { version = "v0.3.0", os = ["macos"] }
 
@@ -51,36 +52,6 @@ run = "nix shell --inputs-from . nixpkgs#nixfmt --command treefmt"
 description = "Run terraform in terraform/"
 dir = "{{config_root}}/terraform"
 run = "terraform"
-
-[tasks."tf:bootstrap"]
-description = "Run terraform in terraform/bootstrap/"
-dir = "{{config_root}}"
-# NOTE: go runは実行したプログラムの終了ステータスを返さずterraformが0以外で終了すると1で終了する
-#       --の後の引数をterraformに渡す
-run = """
-go run github.com/cffnpwr/actions/modules/terraform-r2-backend/cmd/terraform-bootstrap@a826b45dc00531b0bbeb70dc624015f32040bc34 \
-  --cloudflare-account-id 086a84b440e09bc83330fe07f1966f5d \
-  --root terraform/bootstrap \
-  --sse-customer-key-file terraform/bootstrap/sse-customer-key.age \
-  --"""
-
-[tasks."tf:bootstrap:generate-sse-customer-key"]
-description = "Generate the SSE-C key for the bootstrap state and write it to terraform/bootstrap/sse-customer-key.age"
-dir = "{{config_root}}"
-run = """
-go run github.com/cffnpwr/actions/modules/terraform-r2-backend/cmd/generate-sse-customer-key@a826b45dc00531b0bbeb70dc624015f32040bc34 \
-  --output terraform/bootstrap/sse-customer-key.age \
-  --recipients-file terraform/bootstrap/recipients.yaml \
-  --recipients-key recipients.txt"""
-
-[tasks."tf:bootstrap:seal-secret"]
-description = "Encrypt a secret read from stdin with a public key of GitHub and write it to terraform/bootstrap/secrets/"
-dir = "{{config_root}}"
-# NOTE: タスクの引数（--environment・--name）をseal-github-secretに渡す
-run = """
-go run github.com/cffnpwr/actions/modules/github-app/cmd/seal-github-secret@a800e11a5f6bdfeeb2e96074a90e00e7019d721f \
-  --repo cffnpwr/dotfiles \
-  --output-dir terraform/bootstrap/secrets"""
 
 [tasks.lint]
 description = "Lint formatting, Markdown, YAML, shell scripts, Terraform and Rust"
@@ -119,7 +90,5 @@ env = { TF_DATA_DIR = ".terraform/lint" }
 run = [
   "mise run tf init -backend=false",
   "mise run tf validate",
-  "terraform -chdir=terraform/bootstrap init -backend=false",
-  "terraform -chdir=terraform/bootstrap validate",
   "tflint --recursive --config \"$MISE_PROJECT_ROOT/.tflint.hcl\"",
 ]
