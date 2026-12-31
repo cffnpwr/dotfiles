@@ -90,5 +90,5 @@ env = { TF_DATA_DIR = ".terraform/lint" }
 run = [
   "mise run tf init -backend=false",
   "mise run tf validate",
-  "tflint --recursive --config \"$MISE_PROJECT_ROOT/.tflint.hcl\"",
+  "tflint --chdir=terraform --config \"$MISE_PROJECT_ROOT/.tflint.hcl\"",
 ]
