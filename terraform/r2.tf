@@ -8,6 +8,16 @@ locals {
   nix_cache_retention_days = 30
 }
 
+resource "cloudflare_r2_bucket" "tfstate" {
+  account_id = local.cloudflare_account_id
+  name       = "dotfiles-tfstate"
+
+  lifecycle {
+    # NOTE: 破棄すると全リソースのstateが失われる
+    prevent_destroy = true
+  }
+}
+
 resource "cloudflare_r2_bucket" "nix_cache" {
   account_id = local.cloudflare_account_id
   name       = "dotfiles-nix-cache"

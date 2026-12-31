@@ -5,8 +5,6 @@ on:
       - main
     paths:
       - "terraform/**"
-      # NOTE: bootstrapのrootは手元でapplyするためCIのplanの対象外
-      - "!terraform/bootstrap/**"
       - "mise.toml"
       - "mise.lock"
       - ".github/workflows/terraform-plan.yaml"
@@ -23,7 +21,7 @@ jobs:
     if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-26.04
     timeout-minutes: 15
-    environment: terraform-plan
+    environment: terraform
     permissions:
       contents: read
       pull-requests: write
@@ -34,17 +32,39 @@ jobs:
         with:
           persist-credentials: false
       - uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d # v5.7.1
+      - id: terraform-secrets
+        run: |
+          secrets=$(sops decrypt --output-type json terraform/secrets/terraform.yaml)
+          # NOTE: add-maskは1行ごとに登録するため、複数行の秘密鍵を行に分割
+          jq -r '.[]' <<< "$secrets" | while IFS= read -r line; do
+            if [ -n "$line" ]; then echo "::add-mask::$line"; fi
+          done
+          {
+            echo "cloudflare-api-token=$(jq -er .CLOUDFLARE_API_TOKEN <<< "$secrets")"
+            echo "app-private-key<<PRIVATE_KEY_EOF"
+            jq -er .APP_PRIVATE_KEY <<< "$secrets"
+            echo "PRIVATE_KEY_EOF"
+          } >> "$GITHUB_OUTPUT"
+        env:
+          SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
       - id: app-token
         uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
-          client-id: ${{ vars.PLAN_APP_CLIENT_ID }}
-          private-key: ${{ secrets.PLAN_APP_PRIVATE_KEY }}
+          client-id: Iv23lil7pWPOjOG4wWZf # cffnpwr-terraform-apply
+          private-key: ${{ steps.terraform-secrets.outputs.app-private-key }}
           permission-environments: read
+      # NOTE: S3 backendの認証情報は、CLOUDFLARE_API_TOKENのトークンから作る
+      - id: r2-credentials
+        uses: cffnpwr/actions/.github/actions/r2-credentials@30b9b065b1adda5c556a3ac8107329e70bae99ff # main
+        with:
+          account-id: 086a84b440e09bc83330fe07f1966f5d
+          api-token: ${{ steps.terraform-secrets.outputs.cloudflare-api-token }}
       - uses: cffnpwr/actions/.github/actions/terraform-plan@30b9b065b1adda5c556a3ac8107329e70bae99ff # main
         with:
           root: terraform
         env:
-          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          AWS_ACCESS_KEY_ID: ${{ steps.r2-credentials.outputs.aws-access-key-id }}
+          AWS_SECRET_ACCESS_KEY: ${{ steps.r2-credentials.outputs.aws-secret-access-key }}
+          CLOUDFLARE_API_TOKEN: ${{ steps.terraform-secrets.outputs.cloudflare-api-token }}
+          SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
           TF_VAR_github_token: ${{ steps.app-token.outputs.token }}

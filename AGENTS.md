@@ -41,4 +41,4 @@ macOSは[nix-darwin](https://github.com/nix-darwin/nix-darwin)と[home-manager](
 - 設定はhome-managerのモジュールのオプションまたは`pkgs.formats`のNix式で書く。Nix式で表現できないファイルだけをモジュールの隣に置く
 - 1つのソフトウェアの導入と設定（nix-darwin・NixOS・home-manager）を1つのファイルにまとめる
 - パッケージはnixpkgsから導入する。nixpkgsに無い・更新が止まっている場合に限り、他の手段を使う
-- リポジトリに含める秘密情報はagenixで暗号化し、平文では置かない
+- リポジトリに含める秘密情報はNixではagenix、Terraformではsopsで暗号化し、平文では置かない
