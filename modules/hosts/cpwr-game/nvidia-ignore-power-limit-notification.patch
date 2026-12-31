@@ -1,0 +1,17 @@
+--- a/kernel-open/nvidia/nv-acpi.c
++++ b/kernel-open/nvidia/nv-acpi.c
+@@ -257,6 +257,14 @@
+      * Function to handle device specific ACPI events such as display hotplug,
+      * PRH and D-notifier events.
+      */
++    if (event_type >= 0xD2 && event_type <= 0xD5)
++    {
++        /* Without a battery the EC requests a reduced power level. */
++        nv_printf(NV_DBG_ERRORS,
++            "NVRM: D-notifier 0x%x handled as 0xd1\n", event_type);
++        event_type = 0xD1;
++    }
++
+     rm_acpi_notify(pNvAcpiObject->sp, NV_STATE_PTR(nvl), event_type);
+ }
+ 
