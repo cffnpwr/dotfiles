@@ -29,6 +29,31 @@ in
         '';
         meta.mainProgram = "git-prune-gone-branches";
       };
+      # SSHエージェントにSecretiveの鍵がある場合（macOSから転送した場合）はその鍵で、無い場合はGitが指定した鍵で署名する
+      # gpg.ssh.defaultKeyCommandはエージェント内の鍵だけに対応し、ファイルにあるFIDOの鍵を使えないためssh-keygenをラップする
+      sshSigner = pkgs.writeShellApplication {
+        name = "git-ssh-signer";
+        runtimeInputs = [ pkgs.openssh ];
+        text = ''
+          fido_key="${sshDir}/id_ed25519_sk.pub"
+          secretive_key="${sshDir}/id_ecdsa_secretive.pub"
+
+          args=("$@")
+          if [ "''${1:-}" = -Y ] && [ "''${2:-}" = sign ]; then
+            read -r _ secretive_blob _ < "$secretive_key"
+            agent_keys="$(ssh-add -L 2>/dev/null || true)"
+            if [[ "$agent_keys" == *"$secretive_blob"* ]]; then
+              for i in "''${!args[@]}"; do
+                if [ "''${args[$i]}" = "$fido_key" ]; then
+                  args[i]="$secretive_key"
+                fi
+              done
+            fi
+          fi
+
+          exec ssh-keygen "''${args[@]}"
+        '';
+      };
     in
     {
       imports = [ (import ./_commitlint.nix { inherit users; }) ];
@@ -60,12 +85,13 @@ in
         };
         signing = {
           format = "ssh";
-          # macOSではSecretiveの鍵、それ以外ではFIDOの鍵で署名する
+          # macOSではSecretiveの鍵、それ以外ではsshSignerが選択する鍵で署名する
           key =
             if pkgs.stdenv.hostPlatform.isDarwin then
               "${sshDir}/id_ecdsa_secretive.pub"
             else
               "${sshDir}/id_ed25519_sk.pub";
+          signer = lib.mkIf (!pkgs.stdenv.hostPlatform.isDarwin) (lib.getExe sshSigner);
           signByDefault = true;
           allowedSigners = builtins.concatStringsSep "\n" (
             map (key: "${user.git.email} namespaces=\"git\" ${pkgs.lib.trim (builtins.readFile key)}") [
