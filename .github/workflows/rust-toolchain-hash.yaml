@@ -1,0 +1,80 @@
+name: Update Rust toolchain hash
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - hm-modules/ardia/apply_state/rust-toolchain.toml
+
+concurrency:
+  group: ${{ github.workflow_ref }}-${{ github.event.number }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  update-hash:
+    name: Update Rust toolchain hash
+    if: github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.head_ref, 'renovate/')
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    # NOTE: PRのブランチへコミットするGitHub Appの認証情報を、flake-lock.yamlと共用
+    environment: flake-lock
+    permissions:
+      contents: read
+    env:
+      PACKAGE_FILE: hm-modules/ardia/apply_state/package.nix
+      TOOLCHAIN_FILE: hm-modules/ardia/apply_state/rust-toolchain.toml
+    steps:
+      - name: Checkout PR branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: DeterminateSystems/determinate-nix-action@cd3e3d6d91e9e7ba9b416a3ad5e5ea1fbc2c072f # v3.25.0
+      - name: Update hash
+        id: hash
+        run: |
+          channel=$(nix eval --raw --impure --expr '(builtins.fromTOML (builtins.readFile (./. + ("/" + builtins.getEnv "TOOLCHAIN_FILE")))).toolchain.channel')
+          hash=$(nix store prefetch-file --json "https://static.rust-lang.org/dist/channel-rust-${channel}.toml" | jq -er .hash)
+          sed -i -E "s|sha256 = \"[^\"]*\";|sha256 = \"${hash}\";|" "$PACKAGE_FILE"
+          # NOTE: package.nixの書式の変更で置換の対象が無くなった場合に、更新漏れを検出
+          grep -qF "sha256 = \"${hash}\";" "$PACKAGE_FILE"
+          if git diff --quiet -- "$PACKAGE_FILE"; then
+            echo "updated=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "updated=true" >> "$GITHUB_OUTPUT"
+          fi
+      - id: app-token
+        if: steps.hash.outputs.updated == 'true'
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: ${{ vars.FLAKE_LOCK_APP_CLIENT_ID }}
+          private-key: ${{ secrets.FLAKE_LOCK_APP_PRIVATE_KEY }}
+          permission-contents: write
+      - name: Commit package.nix
+        if: steps.hash.outputs.updated == 'true'
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          REPOSITORY: ${{ github.repository }}
+          BRANCH: ${{ github.head_ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |-
+          jq -n \
+            --arg repository "$REPOSITORY" \
+            --arg branch "$BRANCH" \
+            --arg headSha "$HEAD_SHA" \
+            --arg path "$PACKAGE_FILE" \
+            --arg contents "$(base64 --wrap=0 "$PACKAGE_FILE")" \
+            '{
+              query: "mutation($input: CreateCommitOnBranchInput!) { createCommitOnBranch(input: $input) { commit { oid } } }",
+              variables: {
+                input: {
+                  branch: { repositoryNameWithOwner: $repository, branchName: $branch },
+                  message: { headline: "chore(ardia): :package: Update Rust toolchain hash" },
+                  expectedHeadOid: $headSha,
+                  fileChanges: { additions: [{ path: $path, contents: $contents }] }
+                }
+              }
+            }' \
+            | gh api graphql --input -
