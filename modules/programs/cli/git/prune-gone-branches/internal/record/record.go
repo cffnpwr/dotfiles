@@ -10,9 +10,12 @@ import (
 	"path/filepath"
 )
 
-const fileName = "prune-gone-branches.json"
+const (
+	fileName       = "prune-gone-branches.json"
+	recordFileMode = 0o600
+)
 
-// 削除するリモート追跡ブランチの名前と、削除する直前に指していたコミット
+// LastCommits は、削除するリモート追跡ブランチの名前と、削除する直前に指していたコミットを保持する。
 type LastCommits map[string]string
 
 type Store struct {
@@ -36,10 +39,10 @@ func (s Store) Add(commits LastCommits) error {
 	maps.Copy(recorded, commits)
 	content, err := json.Marshal(recorded)
 	if err != nil {
-		return fmt.Errorf("%w: %v", ErrWriteRecord, err)
+		return fmt.Errorf("%w: %w", ErrWriteRecord, err)
 	}
-	if err := os.WriteFile(s.path, content, 0o600); err != nil {
-		return fmt.Errorf("%w: %v", ErrWriteRecord, err)
+	if writeErr := os.WriteFile(s.path, content, recordFileMode); writeErr != nil {
+		return fmt.Errorf("%w: %w", ErrWriteRecord, writeErr)
 	}
 	return nil
 }
@@ -49,8 +52,8 @@ func (s Store) Take() (LastCommits, error) {
 	if err != nil {
 		return nil, err
 	}
-	if err := s.Clear(); err != nil {
-		return nil, err
+	if clearErr := s.Clear(); clearErr != nil {
+		return nil, clearErr
 	}
 	return recorded, nil
 }
@@ -58,7 +61,7 @@ func (s Store) Take() (LastCommits, error) {
 func (s Store) Clear() error {
 	err := os.Remove(s.path)
 	if err != nil && !errors.Is(err, fs.ErrNotExist) {
-		return fmt.Errorf("%w: %v", ErrWriteRecord, err)
+		return fmt.Errorf("%w: %w", ErrWriteRecord, err)
 	}
 	return nil
 }
@@ -69,12 +72,12 @@ func (s Store) load() (LastCommits, error) {
 		return LastCommits{}, nil
 	}
 	if err != nil {
-		return nil, fmt.Errorf("%w: %v", ErrReadRecord, err)
+		return nil, fmt.Errorf("%w: %w", ErrReadRecord, err)
 	}
 
 	recorded := LastCommits{}
-	if err := json.Unmarshal(content, &recorded); err != nil {
-		return nil, fmt.Errorf("%w: %v", ErrReadRecord, err)
+	if unmarshalErr := json.Unmarshal(content, &recorded); unmarshalErr != nil {
+		return nil, fmt.Errorf("%w: %w", ErrReadRecord, unmarshalErr)
 	}
 	return recorded, nil
 }

@@ -6,7 +6,10 @@ import (
 	"strings"
 )
 
-const remoteRefPrefix = "refs/remotes/"
+const (
+	remoteRefPrefix  = "refs/remotes/"
+	updateFieldCount = 3
+)
 
 type State string
 
@@ -41,10 +44,13 @@ func ParseUpdates(input string) ([]Update, error) {
 	var updates []Update
 	for line := range strings.Lines(input) {
 		fields := strings.Fields(line)
-		if len(fields) != 3 {
+		if len(fields) != updateFieldCount {
 			return nil, fmt.Errorf("%w: %q", ErrMalformedUpdate, line)
 		}
-		updates = append(updates, Update{OldValue: fields[0], NewValue: fields[1], RefName: fields[2]})
+		updates = append(
+			updates,
+			Update{OldValue: fields[0], NewValue: fields[1], RefName: fields[2]},
+		)
 	}
 	return updates, nil
 }

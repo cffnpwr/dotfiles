@@ -1,0 +1,21 @@
+[tools]
+go = "1.27.5"
+golangci-lint = "2.16.0"
+
+[tasks.format]
+run = "golangci-lint fmt"
+
+[tasks.lint]
+depends = "lint:*"
+
+[tasks."lint:format"]
+run = '''
+diff="$(golangci-lint fmt --diff)" || exit
+if [ -n "$diff" ]; then
+  printf '%s\n' "$diff"
+  exit 1
+fi
+'''
+
+[tasks."lint:go"]
+run = "golangci-lint run"

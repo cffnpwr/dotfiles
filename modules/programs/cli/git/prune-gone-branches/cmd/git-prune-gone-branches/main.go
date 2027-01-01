@@ -28,7 +28,7 @@ func main() {
 func run(args []string, stdin io.Reader, logger *log.Logger) error {
 	input, err := io.ReadAll(stdin)
 	if err != nil {
-		return fmt.Errorf("read stdin: %v", err)
+		return fmt.Errorf("read stdin: %w", err)
 	}
 
 	if len(args) != 1 {
@@ -61,7 +61,15 @@ func run(args []string, stdin io.Reader, logger *log.Logger) error {
 		return nil
 	}
 
-	store := record.NewStore(commonDir)
+	return applyState(state, record.NewStore(commonDir), deletedRefs, logger)
+}
+
+func applyState(
+	state hook.State,
+	store record.Store,
+	deletedRefs []string,
+	logger *log.Logger,
+) error {
 	switch state {
 	case hook.StatePreparing:
 		return prune.RecordLastCommits(store, deletedRefs)

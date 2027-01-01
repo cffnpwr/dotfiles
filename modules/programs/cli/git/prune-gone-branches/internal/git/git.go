@@ -2,6 +2,7 @@ package git
 
 import (
 	"bytes"
+	"context"
 	"errors"
 	"fmt"
 	"os"
@@ -10,7 +11,10 @@ import (
 	"strings"
 )
 
-const packedRefsLockFileName = "packed-refs.lock"
+const (
+	packedRefsLockFileName = "packed-refs.lock"
+	localBranchFieldCount  = 3
+)
 
 type LocalBranch struct {
 	Name     string
@@ -28,7 +32,12 @@ type CommandError struct {
 }
 
 func (e *CommandError) Error() string {
-	return fmt.Sprintf("git %s: %v: %s", strings.Join(e.Args, " "), e.Err, strings.TrimSpace(e.Stderr))
+	return fmt.Sprintf(
+		"git %s: %v: %s",
+		strings.Join(e.Args, " "),
+		e.Err,
+		strings.TrimSpace(e.Stderr),
+	)
 }
 
 func (e *CommandError) Unwrap() error {
@@ -65,17 +74,24 @@ func RemoteRefCommits() (map[string]string, error) {
 }
 
 func LocalBranches() ([]LocalBranch, error) {
-	output, err := run("for-each-ref", "--format=%(refname:lstrip=2)%00%(upstream)%00%(worktreepath)", "refs/heads")
+	output, err := run(
+		"for-each-ref",
+		"--format=%(refname:lstrip=2)%00%(upstream)%00%(worktreepath)",
+		"refs/heads",
+	)
 	if err != nil {
 		return nil, err
 	}
 	var branches []LocalBranch
 	for line := range strings.Lines(output) {
 		fields := strings.Split(strings.TrimSuffix(line, "\n"), "\x00")
-		if len(fields) != 3 {
+		if len(fields) != localBranchFieldCount {
 			return nil, fmt.Errorf("%w: %q", ErrUnexpectedOutput, line)
 		}
-		branches = append(branches, LocalBranch{Name: fields[0], Upstream: fields[1], WorktreePath: fields[2]})
+		branches = append(
+			branches,
+			LocalBranch{Name: fields[0], Upstream: fields[1], WorktreePath: fields[2]},
+		)
 	}
 	return branches, nil
 }
@@ -97,7 +113,7 @@ func DeleteBranch(name string) (string, error) {
 }
 
 func run(args ...string) (string, error) {
-	command := exec.Command("git", args...)
+	command := exec.CommandContext(context.Background(), "git", args...)
 	var stdout, stderr bytes.Buffer
 	command.Stdout = &stdout
 	command.Stderr = &stderr

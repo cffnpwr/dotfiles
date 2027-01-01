@@ -10,6 +10,7 @@ config_roots = [
   "terraform",
   "hm-modules/ardia/apply_state",
   "modules/programs/dev/oh-my-pi/statusline",
+  "modules/programs/cli/git/prune-gone-branches",
 ]
 
 [tools]
@@ -17,7 +18,6 @@ age-plugin-yubikey = { version = "v0.6.0", os = ["macos"] }
 "aqua:numtide/treefmt" = "2.6.0"
 "aqua:suzuki-shunsuke/tfcmt" = "4.14.21"
 "github:remko/age-plugin-se" = { version = "v0.3.0", os = ["macos"] }
-go = "1.27.5"
 rumdl = "v0.4.4"
 python = "3.14.8"
 shellcheck = "0.12.0"
