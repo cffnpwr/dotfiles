@@ -10,6 +10,7 @@
 
       inputs.go-overlay.overlays.default
       inputs.fenix.overlays.default
+      inputs.omp.overlays.default
 
       # 自作パッケージ
       (import ../../pkgs)

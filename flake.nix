@@ -75,6 +75,8 @@
       flake = false;
     };
 
+    omp.url = "github:can1357/oh-my-pi/nix-release";
+
     # nix-homebrewで使用するhomebrew tap
     homebrew-homebrew-core = {
       url = "github:Homebrew/homebrew-core";

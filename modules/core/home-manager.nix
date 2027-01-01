@@ -1,17 +1,17 @@
-{
+{ inputs, ... }: {
   dotfiles.modules = {
-    common.core.homeManager = {
-      home-manager = {
-        useGlobalPkgs = true;
-        useUserPackages = true;
+    common.core.homeManager.home-manager = {
+      useGlobalPkgs = true;
+      useUserPackages = true;
 
-        backupFileExtension = "backup-before-hm";
-      };
+      backupFileExtension = "backup-before-hm";
     };
 
     homeManager.core.homeManager =
       { lib, pkgs, ... }:
       {
+        imports = [ inputs.omp.homeManagerModules.default ];
+
         programs.home-manager.enable = true;
 
         fonts.fontconfig.enable = true;
