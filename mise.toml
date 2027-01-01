@@ -1,7 +1,7 @@
 monorepo_root = true
 
 [monorepo]
-config_roots = ["hm-modules/ardia/apply_state"]
+config_roots = ["hm-modules/ardia/apply_state", "modules/programs/dev/oh-my-pi/statusline"]
 lockfile = true
 
 [settings]
@@ -54,7 +54,7 @@ dir = "{{config_root}}/terraform"
 run = "terraform"
 
 [tasks.lint]
-description = "Lint formatting, Markdown, YAML, shell scripts, Terraform and Rust"
+description = "Lint formatting, Markdown, YAML, shell scripts, Terraform, TypeScript and Rust"
 depends = [
   "lint:format",
   "lint:markdown",
@@ -62,6 +62,7 @@ depends = [
   "lint:shell",
   "lint:terraform",
   "//hm-modules/ardia/apply_state:lint",
+  "//modules/programs/dev/oh-my-pi/statusline:lint",
 ]
 
 [tasks."lint:format"]

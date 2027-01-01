@@ -1,0 +1,9 @@
+[tools]
+bun = "1.5.0"
+
+[tasks.install]
+run = "bun install --frozen-lockfile"
+
+[tasks.lint]
+depends = ["install"]
+run = ["bun run lint", "bun run typecheck"]
