@@ -364,4 +364,4 @@ url_api = "https://api.github.com/repos/google/yamlfmt/releases/assets/336650209
 version = "1.38.0"
 backend = "pypi:yamllint"
 specifiers = ["1.38.0"]
-uv = { path = ".mise/locks/yamllint/1.38.0", digest = "sha256:745cfc2bf95f1bf15953806542bf6cbb8c145da2703a22005ecfcbf9723d62de" }
+uv = { path = ".mise/locks/yamllint/1.38.0", digest = "sha256:5a6a4a1be8a5ea61cb5b805cd04f43ecd31337ec05138a939f3afc2965c66dc3" }

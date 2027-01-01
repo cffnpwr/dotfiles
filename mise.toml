@@ -1,32 +1,33 @@
 monorepo_root = true
 
-[monorepo]
-config_roots = ["hm-modules/ardia/apply_state", "modules/programs/dev/oh-my-pi/statusline"]
-lockfile = true
-
 [settings]
 lockfile = true
 lockfile_platforms = ["macos-arm64", "linux-x64", "linux-arm64"]
 
-[tools]
-uv = "0.14.0"
-python = "3.14.8"
-"aqua:numtide/treefmt" = "2.6.0"
-shfmt = "3.15.0"
-yamlfmt = "0.21.0"
-rumdl = "v0.4.4"
-yamllint = "1.38.0"
-shellcheck = "0.12.0"
-terraform = "1.17.3"
-tflint = "0.66.0"
-"aqua:sharkdp/fd" = "10.5.2"
-"aqua:suzuki-shunsuke/tfcmt" = "4.14.21"
-go = "1.27.5"
-sops = "3.13.3"
-age-plugin-yubikey = { version = "v0.6.0", os = ["macos"] }
-"github:remko/age-plugin-se" = { version = "v0.3.0", os = ["macos"] }
+[monorepo]
+lockfile = true
+config_roots = [
+  "terraform",
+  "hm-modules/ardia/apply_state",
+  "modules/programs/dev/oh-my-pi/statusline",
+]
 
-[tasks.update]
+[tools]
+age-plugin-yubikey = { version = "v0.6.0", os = ["macos"] }
+"aqua:numtide/treefmt" = "2.6.0"
+"aqua:suzuki-shunsuke/tfcmt" = "4.14.21"
+"github:remko/age-plugin-se" = { version = "v0.3.0", os = ["macos"] }
+go = "1.27.5"
+rumdl = "v0.4.4"
+python = "3.14.8"
+shellcheck = "0.12.0"
+shfmt = "3.15.0"
+sops = "3.13.3"
+uv = "0.14.0"
+yamlfmt = "0.21.0"
+yamllint = { version = "1.38.0", depends = ["python", "uv"] }
+
+[tasks."update:flake"]
 description = "Update flake.lock"
 run = "nix flake update"
 
@@ -43,53 +44,32 @@ run = "scripts/rebuild.sh build"
 description = "Apply the configuration to this host"
 run = "scripts/rebuild.sh switch"
 
-[tasks.fmt]
-description = "Format Nix, shell scripts, Go, YAML and Terraform"
+[tasks.format]
 # nixfmtはmiseで固定できないため、flake.lockのnixpkgsのnixfmtをPATHに加えて実行
+depends = ["_format", "//...:format"]
+
+[tasks._format]
 run = "nix shell --inputs-from . nixpkgs#nixfmt --command treefmt"
 
-[tasks.tf]
-description = "Run terraform in terraform/"
-dir = "{{config_root}}/terraform"
-run = "terraform"
-
 [tasks.lint]
-description = "Lint formatting, Markdown, YAML, shell scripts, Terraform, TypeScript and Rust"
-depends = [
-  "lint:format",
-  "lint:markdown",
-  "lint:yaml",
-  "lint:shell",
-  "lint:terraform",
-  "//hm-modules/ardia/apply_state:lint",
-  "//modules/programs/dev/oh-my-pi/statusline:lint",
-]
+depends = ["lint:*", "//...:lint"]
 
 [tasks."lint:format"]
-description = "Check that files are formatted"
-run = "mise run fmt --ci"
+depends = "format --ci"
 
 [tasks."lint:markdown"]
-description = "Lint Markdown"
 run = "rumdl check ."
 
 [tasks."lint:yaml"]
-description = "Lint YAML"
-# yamllintは.gitignoreを読まないため、.gitignoreに従うfdで対象のファイルを列挙
+tools = { "aqua:sharkdp/fd" = "10.5.2" }
+# fdでgitignoreに従って対象のファイルを列挙
 run = "fd --hidden --exclude .git --type file --extension yaml --extension yml --exec-batch yamllint"
 
-[tasks."lint:shell"]
-description = "Lint shell scripts"
-# shellcheckは.gitignoreを読まないため、.gitignoreに従うfdで対象のファイルを列挙
+[tasks."lint:shellscript"]
+tools = { "aqua:sharkdp/fd" = "10.5.2" }
+# fdでgitignoreに従って対象のファイルを列挙
 run = "fd --hidden --exclude .git --type file -p '(\\.sh|/modules/programs/cli/herdr/herdr-attach)$' --exec-batch shellcheck"
 
-[tasks."lint:terraform"]
-description = "Lint Terraform"
-# NOTE: 実バックエンドで初期化済みの`.terraform`を使うと`init -backend=false`がR2の認証情報を要求するため、検査用のDataDirを指定
-#       相対パスは各rootのディレクトリを基準に解決
-env = { TF_DATA_DIR = ".terraform/lint" }
-run = [
-  "mise run tf init -backend=false",
-  "mise run tf validate",
-  "tflint --chdir=terraform --config \"$MISE_PROJECT_ROOT/.tflint.hcl\"",
-]
+[tasks.tf]
+usage = 'arg "<args>" default="" help="Arguments to pass to terraform"'
+depends = ["//terraform:tf {{usage.args}}"]
