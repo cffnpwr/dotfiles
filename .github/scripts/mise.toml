@@ -1,0 +1,17 @@
+[tools]
+uv = "0.14.0"
+
+[tasks.format]
+run = "uv run --frozen ruff format"
+
+[tasks.lint]
+depends = "lint:*"
+
+[tasks."lint:format"]
+run = "mise run format --check"
+
+[tasks."lint:python"]
+run = "uv run --frozen ruff check"
+
+[tasks."lint:typecheck"]
+run = "uv run --frozen ty check --project ."

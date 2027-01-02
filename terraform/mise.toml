@@ -3,6 +3,8 @@ terraform = "1.17.3"
 tflint = "0.66.0"
 
 [tasks.init]
+# NOTE: 検査用のDataDirを指定
+env = { TF_DATA_DIR = ".terraform/lint" }
 run = "terraform init -backend=false"
 
 [tasks.format]
@@ -12,8 +14,7 @@ run = "terraform fmt -recursive"
 depends = "lint:*"
 
 [tasks."lint:terraform"]
-# NOTE: 実バックエンドで初期化済みの`.terraform`を使うと`init -backend=false`がR2の認証情報を要求するため、検査用のDataDirを指定
-#       相対パスは各rootのディレクトリを基準に解決
+# NOTE: 検査用のDataDirを指定
 env = { TF_DATA_DIR = ".terraform/lint" }
 depends = ["init"]
 run = [

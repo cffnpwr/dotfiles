@@ -11,11 +11,17 @@
       let
         daemon = config.launchd.daemons.activate-agenix;
 
+        identity = "${config.users.users.${config.system.primaryUser}.home}/.config/age/key.txt";
+
         waitForLaunchdJob = import ./_wait-for-launchd-job.nix { inherit lib pkgs; };
         waitTimeoutSeconds = 60;
       in
       {
         imports = [ inputs.agenix.darwinModules.default ];
+
+        # age 1.4以降はPQ鍵と古典鍵のrecipientを混在できないため、system側もユーザー側と同じPQマスター鍵で復号する
+        # ファイルは0600で所有者はユーザーのままだが、launchdデーモンはrootで動作するため読み取れる
+        age.identityPaths = [ identity ];
 
         # agenix activation scriptの更新検知のためProgramArgumentsのハッシュ値を環境変数に設定
         launchd.daemons.activate-agenix.serviceConfig.EnvironmentVariables.AGENIX_ACTIVATION_DIGEST =
