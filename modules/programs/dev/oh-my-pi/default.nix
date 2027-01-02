@@ -42,6 +42,7 @@
                 plan = "kimi-code-global/k3.2-flash:high";
                 smol = "opencode-go/deepseek-v4.1-flash:medium";
                 impl = "opencode-go/deepseek-v4.1-flash:high";
+                judge = "opencode-go/jev-1.16";
                 slow = "kimi-code-global/k3.1-pro:high";
               };
 
@@ -55,6 +56,10 @@
                   ];
                   "kimi-code-global/k3.1-pro" = [
                     "opencode-go/kimi-k3.1-pro:high"
+                  ];
+                  judge = [
+                    "opencode-go/jev-1.14"
+                    "opencode-go/jev-1.13-free"
                   ];
                 };
               };
@@ -100,6 +105,8 @@
               };
 
           file = {
+            ".omp/agent/APPEND_SYSTEM.md".source = ./APPEND_SYSTEM.md;
+            ".omp/agent/agents/impl.md".source = ./agents/impl.md;
             ".omp/agent/extensions/statusline.ts".source = ./statusline/statusline.ts;
             ".omp/agent/keybindings.yml".source = yaml.generate "omp-keybindings.yml" {
               # Enterで改行、Cmd+Enterで送信
