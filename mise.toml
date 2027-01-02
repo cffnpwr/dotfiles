@@ -22,7 +22,9 @@ rumdl = "v0.4.4"
 shellcheck = "0.12.0"
 shfmt = "3.15.0"
 sops = "3.13.3"
+uv = "0.14.0"
 yamlfmt = "0.21.0"
+yamllint = { version = "1.38.0", python = "3.14.8" }
 
 [tasks."update:flake"]
 description = "Update flake.lock"
@@ -58,9 +60,9 @@ depends = "format --ci"
 run = "rumdl check ."
 
 [tasks."lint:yaml"]
-tools = { "aqua:sharkdp/fd" = "10.5.2", uv = "0.14.0", python = "3.14.8" }
-# fdでgitignoreに従って対象のファイルを列挙（yamllintはuvの隔離環境で実行してmiseのuv shim依存を避ける）
-run = "fd --hidden --exclude .git --type file --extension yaml --extension yml --exec-batch uv tool run --from yamllint==1.38.0 yamllint"
+tools = { "aqua:sharkdp/fd" = "10.5.2" }
+# fdでgitignoreに従って対象のファイルを列挙
+run = "fd --hidden --exclude .git --type file --extension yaml --extension yml --exec-batch yamllint"
 
 [tasks."lint:shellscript"]
 tools = { "aqua:sharkdp/fd" = "10.5.2" }

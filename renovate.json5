@@ -67,13 +67,5 @@
       "packageNameTemplate": "https://github.com/cffnpwr/actions",
       "depNameTemplate": "cffnpwr/actions"
     },
-    {
-      // NOTE: lint:yamlのuv tool runで実行するyamllintのバージョン
-      "customType": "regex",
-      "managerFilePatterns": ["/^mise\\.toml$/"],
-      "matchStrings": ["yamllint==(?<currentValue>[0-9]+\\.[0-9]+\\.[0-9]+)"],
-      "datasourceTemplate": "pypi",
-      "depNameTemplate": "yamllint"
-    }
   ]
 }
