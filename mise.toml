@@ -54,7 +54,7 @@ run = "nix shell --inputs-from . nixpkgs#nixfmt --command treefmt"
 depends = ["lint:*", "//...:lint"]
 
 [tasks."lint:format"]
-depends = "format --ci"
+depends = "_format --ci"
 
 [tasks."lint:markdown"]
 run = "rumdl check ."
