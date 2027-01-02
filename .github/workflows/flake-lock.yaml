@@ -27,7 +27,9 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
-      - uses: DeterminateSystems/determinate-nix-action@cd3e3d6d91e9e7ba9b416a3ad5e5ea1fbc2c072f # v3.25.0
+      - name: Install Nix
+        uses: DeterminateSystems/determinate-nix-action@cd3e3d6d91e9e7ba9b416a3ad5e5ea1fbc2c072f # v3.25.0
+
       - name: Lock flake inputs
         id: lock
         run: |
@@ -37,7 +39,9 @@ jobs:
           else
             echo "updated=true" >> "$GITHUB_OUTPUT"
           fi
-      - id: app-token
+
+      - name: Create GitHub App token
+        id: app-token
         if: steps.lock.outputs.updated == 'true'
         uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
