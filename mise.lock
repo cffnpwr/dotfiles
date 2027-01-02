@@ -56,29 +56,6 @@ url = "https://github.com/sharkdp/fd/releases/download/v10.5.2/fd-v10.5.2-aarch6
 url_api = "https://api.github.com/repos/sharkdp/fd/releases/assets/719971048"
 provenance = "github-attestations"
 
-[[tools."aqua:suzuki-shunsuke/tfcmt"]]
-version = "4.14.21"
-backend = "aqua:suzuki-shunsuke/tfcmt"
-specifiers = ["4.14.21"]
-
-[tools."aqua:suzuki-shunsuke/tfcmt"."platforms.linux-arm64"]
-checksum = "sha256:4fd9d2b58dafe2d071d21f432a773b813366a67a1dc302c184ce77ce54908215"
-url = "https://github.com/suzuki-shunsuke/tfcmt/releases/download/v4.14.21/tfcmt_linux_arm64.tar.gz"
-url_api = "https://api.github.com/repos/suzuki-shunsuke/tfcmt/releases/assets/756921863"
-provenance = "github-attestations"
-
-[tools."aqua:suzuki-shunsuke/tfcmt"."platforms.linux-x64"]
-checksum = "sha256:9e1b5cabdc0c2a203b39c7451dca8a132e6a4ac6bfe1514c12a54a9aa89bb965"
-url = "https://github.com/suzuki-shunsuke/tfcmt/releases/download/v4.14.21/tfcmt_linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/suzuki-shunsuke/tfcmt/releases/assets/756921855"
-provenance = "github-attestations"
-
-[tools."aqua:suzuki-shunsuke/tfcmt"."platforms.macos-arm64"]
-checksum = "sha256:5c29cba00361b4ee70c999e780e8cb5cad603e99ecbc7234e96af276b97a2940"
-url = "https://github.com/suzuki-shunsuke/tfcmt/releases/download/v4.14.21/tfcmt_darwin_arm64.tar.gz"
-url_api = "https://api.github.com/repos/suzuki-shunsuke/tfcmt/releases/assets/756921845"
-provenance = "github-attestations"
-
 [[tools.bun]]
 version = "1.5.0"
 backend = "core:bun"
@@ -382,9 +359,3 @@ url_api = "https://api.github.com/repos/google/yamlfmt/releases/assets/336650203
 checksum = "sha256:4b417ecb94339d57e4c122ecc948c1a00fe328b5853266de9806e652a92858fa"
 url = "https://github.com/google/yamlfmt/releases/download/v0.21.0/yamlfmt_0.21.0_Darwin_arm64.tar.gz"
 url_api = "https://api.github.com/repos/google/yamlfmt/releases/assets/336650209"
-
-[[tools.yamllint]]
-version = "1.38.0"
-backend = "pypi:yamllint"
-specifiers = ["1.38.0"]
-uv = { path = ".mise/locks/yamllint/1.38.0", digest = "sha256:5a6a4a1be8a5ea61cb5b805cd04f43ecd31337ec05138a939f3afc2965c66dc3" }
