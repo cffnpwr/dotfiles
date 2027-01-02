@@ -71,6 +71,26 @@ CIのGitHub Appはenvironmentを作成できないため、ローカルで作成
 
 4. mainブランチに反映する
 
+## CI用SOPS鍵（SOPS_AGE_KEY）の保管
+
+- `SOPS_AGE_KEY`（ageのポスト量子ハイブリッド秘密鍵）は、GitHub Actions Environment `terraform` と
+  Keyguard の Environment `dotfiles-sops`（変数名 `SOPS_AGE_KEY`）の両方に保管する（値は同じ鍵）
+
+ローカルで Keyguard から復号鍵を取り出して sops ファイルを復号する手順（事前に Keyguard をロック解除しておく。
+`keyguard` CLI は home-manager により `/etc/profiles/per-user/$USER/bin/keyguard`（PATH 上の `keyguard`）に配置される）:
+
+```sh
+keyguard run --environment <ENVIRONMENT_ID> -- mise exec -- sops decrypt terraform/secrets/terraform.yaml
+```
+
+`SOPS_AGE_KEY` をローテーションする場合:
+
+1. 新しい age 鍵（`age-keygen` の PQ 鍵）を生成し、公開鍵を `.sops.yaml` の `age1pq...` に差し替える
+2. Keyguard の `dotfiles-sops` の `SOPS_AGE_KEY` と GitHub Environment `terraform` の `SOPS_AGE_KEY`
+   （`gh secret set SOPS_AGE_KEY --env terraform`）を同じ新秘密鍵に更新する
+3. YubiKey identity で `sops updatekeys -y` を3つの sops ファイルに実行し、新しい秘密鍵で `sops decrypt` できることを確認する。
+   秘密鍵を端末の標準出力に表示しないこと
+
 ## secretの更新
 
 1. `sops edit terraform/secrets/<ファイル>`で値を編集する
