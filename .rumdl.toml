@@ -1,3 +1,10 @@
+[global]
+exclude = [
+  # NOTE: oh-my-piのプロンプトを除外
+  "modules/programs/dev/oh-my-pi",
+  "modules/programs/dev/oh-my-pi/agents",
+]
+
 [MD013]
 code-blocks = false
 line-length = 120
