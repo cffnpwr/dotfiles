@@ -7,7 +7,18 @@
       ...
     }:
     lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
-      home.packages = [ pkgs.keyguard-bin ];
+      home.packages = [
+        pkgs.keyguard-bin
+        (pkgs.runCommand "keyguard-cli" { } ''
+          mkdir -p "$out/bin"
+          ln -s ${pkgs.keyguard-bin}/Applications/Keyguard.app/Contents/app/resources/keyguard "$out/bin/keyguard"
+        '')
+      ];
+
+      programs.mcp.servers.keyguard = {
+        command = "${pkgs.keyguard-bin}/Applications/Keyguard.app/Contents/app/resources/keyguard";
+        args = [ "mcp" ];
+      };
 
       launchd.agents.keyguard = {
         enable = true;
@@ -31,6 +42,7 @@
           path = "${config.home.homeDirectory}/Library/Application Support/keyguard/settings";
           staticSettings = (pkgs.formats.json { }).generate "keyguard-settings" {
             "cli.enabled" = true;
+            "environments.mcp.enabled" = true;
           };
           mode = "600";
         }
