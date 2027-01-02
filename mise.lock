@@ -200,9 +200,9 @@ components = "cargo,clippy,rust-analyzer,rust-src,rustc"
 profile = "minimal"
 
 [[tools.rust]]
-version = "nightly-2026-12-28"
+version = "nightly-2026-12-30"
 backend = "core:rust"
-specifiers = ["nightly-2026-12-28"]
+specifiers = ["nightly-2026-12-30"]
 
 [tools.rust.options]
 components = "rustfmt"
